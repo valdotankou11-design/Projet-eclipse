@@ -15,6 +15,7 @@ Voir `docs/DEPLOIEMENT.md`.
 - `scripts/environment/` : Mission 2 — modèles (models.js), répartition (scatter.js), végétation, nature et plans d’eau
 - `scripts/paths/` : Mission 3 — réseau de chemins (network.js), ponts et décor des bords (pathBuilder.js)
 - `scripts/poi/` : Mission 3 — points d’intérêt (pointsOfInterest.js)
+- `scripts/buildings/` : Mission 4 — kit d’architecture (kit.js) et implantation village, camps, ruines, château, avant-poste, sanctuaire, monolithe (structures.js ; `COLLIDERS` = boîtes de collision simples)
 - `scripts/ui/` : menu discret (hud.js), plein écran et paysage (screen.js)
 - `styles/main.css` : apparence de l’interface
 - `scripts/camera/` : caméra de visualisation temporaire
