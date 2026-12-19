@@ -11,7 +11,10 @@ export const SITES=[
 {n:'Château',x:-140,z:-90,r:32,l:9,c:0xff7b8a},
 {n:'Donjon',x:150,z:-115,r:18,l:2,k:3.4,c:0x6fd6ff},
 {n:'Aire d’événements',x:-40,z:120,r:16,l:0,c:0xf2e27a},
-{n:'Relais de voyage',x:-20,z:-150,r:9,l:1,k:3,c:0x9fe3d0}];
+{n:'Relais de voyage',x:-20,z:-150,r:9,l:1,k:3,tr:1,c:0x9fe3d0},
+{n:'Avant-poste',x:102,z:-66,r:18,l:0,k:2.2,c:0xff9a6b},
+{n:'Sanctuaire',x:-14,z:-104,r:20,l:0,c:0x9fd8ff},
+{n:'Monolithe',x:128,z:20,r:9,l:0,c:0xe6c3ff}];
 function rawH(x,z){const r=Math.hypot(x,z)/HALF;
 const n=fbm(x*.012,z*.012,4),hills=n*16*(.45+.55*sm(.1,.6,r));
 const ridge=1-Math.abs(2*fbm(x*.02+9,z*.02,3)-1),mt=sm(.58,1.02,r)*(60+ridge*70);
