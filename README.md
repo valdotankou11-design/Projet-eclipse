@@ -1,1 +1,23 @@
-# Projet-eclipse
+# PROJECT ECLIPSE (version web)
+Monde 3D fantasy en JavaScript + three.js, sans outil de build. Mission 01 : le monde (aucun bâtiment, aucun personnage).
+
+## Lancer en local
+Dans VS Code : installer l’extension « Live Server », clic droit sur `index.html` → « Open with Live Server ».
+(Double-cliquer sur index.html ne marche pas : les modules JS exigent un serveur.)
+
+## Déployer
+Voir `docs/DEPLOIEMENT.md`.
+
+## Structure
+- `index.html` : page + boutons
+- `scripts/main.js` : assemble la scène (équivalent de World_Main.tscn)
+- `scripts/world/` : relief, végétation, atmosphère, repères
+- `scripts/environment/` : Mission 2 — modèles (models.js), répartition (scatter.js), végétation, nature et plans d’eau
+- `scripts/ui/` : menu discret (hud.js), plein écran et paysage (screen.js)
+- `styles/main.css` : apparence de l’interface
+- `scripts/camera/` : caméra de visualisation temporaire
+- `docs/` : documentation
+Les emplacements libres (village, château, campement, donjon, téléportation, départ) sont dans `scripts/world/worldData.js`, tableau `SITES`.
+
+## Raccourcis clavier
+V : menu · 1 à 4 : points de vue · T : ambiance · M : emplacements · F : plein écran · WASD : déplacement
