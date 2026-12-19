@@ -13,6 +13,9 @@ import {createMarkers} from './world/markers.js';
 import {ViewerCamera} from './camera/viewerCamera.js';
 import {initHud} from './ui/hud.js';
 import {enterFullscreen,toggleFullscreen,fullscreenSupported} from './ui/screen.js';
+let hud=null;
+// Le bouton d’entrée est branché en premier : il fonctionne même si la construction du monde échoue
+document.getElementById('enter').onclick=async()=>{await enterFullscreen();document.getElementById('intro').classList.add('gone');if(hud)hud.showHint()};
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -21,12 +24,11 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.5,1600);
 planNetwork(planPOIs1());planPOIs2();
 const {water,waterMat,waterTex}=buildTerrain(scene);buildLandmarks(scene);
 // La végétation se construit juste après le premier affichage du terrain
-setTimeout(()=>{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);updateDetail(cam.position)},30);
+setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
 const atmo=createAtmosphere(scene,waterMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
-const hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen});
+hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen});
 if(!fullscreenSupported())hud.hideFullscreen();
 view.onMode=m=>hud.setView(m);hud.setView('tour',true);
-document.getElementById('enter').onclick=async()=>{await enterFullscreen();document.getElementById('intro').classList.add('gone');hud.showHint()};
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 ['resize','orientationchange','fullscreenchange'].forEach(e=>addEventListener(e,resize));resize();
 let t=0,f=0;R.setAnimationLoop(()=>{t+=.016;waterTex.offset.x+=.0004;waterTex.offset.y+=.00025;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;atmo.update();view.update();R.render(scene,cam)});
