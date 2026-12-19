@@ -13,6 +13,8 @@ Voir `docs/DEPLOIEMENT.md`.
 - `scripts/main.js` : assemble la scène (équivalent de World_Main.tscn)
 - `scripts/world/` : relief, végétation, atmosphère, repères
 - `scripts/environment/` : Mission 2 — modèles (models.js), répartition (scatter.js), végétation, nature et plans d’eau
+- `scripts/paths/` : Mission 3 — réseau de chemins (network.js), ponts et décor des bords (pathBuilder.js)
+- `scripts/poi/` : Mission 3 — points d’intérêt (pointsOfInterest.js)
 - `scripts/ui/` : menu discret (hud.js), plein écran et paysage (screen.js)
 - `styles/main.css` : apparence de l’interface
 - `scripts/camera/` : caméra de visualisation temporaire
