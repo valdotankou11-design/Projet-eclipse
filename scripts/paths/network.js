@@ -3,14 +3,15 @@ import {fbm,clamp,sm} from '../world/noise.js';
 import {SIZE,HALF,SITES,H,slope,usePathField,usePathGrade} from '../world/worldData.js';
 const CELL=4,N=Math.round(SIZE/CELL)+1,OFF=-HALF,WATER=-.25;
 export const PATHS=[],BRIDGES=[],STONES=[];
-const W={main:4.4,sec:2.4,secret:1.5,ancient:2.6},CF={main:1,sec:1.15,secret:1.7,ancient:1.35}; // CF : un chemin secret/ancien tolère plus de végétation
+const W={main:4.4,sec:2.4,secret:1.5,ancient:2.6},CF={main:1,sec:1.15,secret:1.7,ancient:1.35,street:1}; // CF : un chemin secret/ancien tolère plus de végétation
 const BK=12,buckets=new Map(),R={d:0,hw:0,cls:'',s:null,t:0},GR={h:0,w:0};let hG,TC;
 const gi=v=>clamp(Math.round((v-OFF)/CELL),0,N-1),gw=i=>OFF+i*CELL;
 class Heap{constructor(){this.a=[]}
  push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
  pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[i][0]<=a[c][0])break;[a[i],a[c]]=[a[c],a[i]];i=c}}return t}}
 function prepare(){hG=new Float32Array(N*N);TC=new Float32Array(N*N);
- for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=gw(i),z=gw(j),h=H(x,z);hG[i*N+j]=h;TC[i*N+j]=sm(.4,.55,fbm(x*.02+7,z*.02,3))*.5+(h>28?.8:0)}}
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=gw(i),z=gw(j),h=H(x,z);hG[i*N+j]=h;let pen=0;for(const s of SITES)if(Math.hypot(x-s.x,z-s.z)<s.r*.95)pen=6; // les chemins contournent les lieux construits au lieu de les traverser
+  TC[i*N+j]=sm(.4,.55,fbm(x*.02+7,z*.02,3))*.5+(h>28?.8:0)+pen}}
 // A* : pente limitée, forêt et altitude légèrement pénalisées, eau très coûteuse (le chemin cherche le passage le plus court)
 function astar(a,b,smax,wp){const si=gi(a.x)*N+gi(a.z),ti=gi(b.x)*N+gi(b.z),g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),h=new Heap(),tx=gw(gi(b.x)),tz=gw(gi(b.z));
  g[si]=0;h.push(0,si);
@@ -25,16 +26,19 @@ function shape(raw,a,b,cls,idx){let p=raw.slice();p[0]=[a.x,a.z];p[p.length-1]=[
  const r=[p[0]];let acc=0;for(let i=1;i<p.length;i++){acc+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(acc>=2){r.push(p[i]);acc=0}}r.push(p[p.length-1]);
  const n=r.length,pts=r.map(([x,z],i)=>{const a0=r[Math.max(i-1,0)],a1=r[Math.min(i+1,n-1)],tx=a1[0]-a0[0],tz=a1[1]-a0[1],L=Math.hypot(tx,tz)||1,o=(fbm(x*.05+idx*7,z*.05,2)-.4)*2.4*Math.sin(Math.PI*i/(n-1));
   const px=x-tz/L*o,pz=z+tx/L*o;let w=W[cls]*(.8+.5*fbm(i*.12,idx*3.7,2));if(slope(px,pz)>.35)w*=.65;return{x:px,z:pz,w,y:H(px,pz)}});
- for(const[s,end]of[[a,0],[b,1]])if(s.r)while(pts.length>3){const e=end?pts[pts.length-1]:pts[0];if(Math.hypot(e.x-s.x,e.z-s.z)>=s.r*.5)break;end?pts.pop():pts.shift()}
+ for(const[s,end]of[[a,0],[b,1]])if(s.r)while(pts.length>3){const e=end?pts[pts.length-1]:pts[0];if(Math.hypot(e.x-s.x,e.z-s.z)>=s.r*(s.tr||.5))break;end?pts.pop():pts.shift()}
  return pts}
 function addSeg(s){const x0=Math.min(s.ax,s.bx)-10,x1=Math.max(s.ax,s.bx)+10,z0=Math.min(s.az,s.bz)-10,z1=Math.max(s.az,s.bz)+10;
  for(let i=Math.floor(x0/BK);i<=Math.floor(x1/BK);i++)for(let j=Math.floor(z0/BK);j<=Math.floor(z1/BK);j++){const k=(i+50)*200+j+50;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(s)}}
 // Profil en long : pente limitée à .42 (déblai/remblai) puis lissage ; les points dans l’eau sont ignorés
-function grade(pts){const n=pts.length,L=.42;let last=pts[0].y;const g=pts.map(p=>p.y<WATER?last:(last=p.y)),d=i=>Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+function grade(pts){const n=pts.length,L=.42;let last=pts[0].y;const y=pts.map(p=>p.y<WATER?last:(last=p.y)),d=i=>Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z),s=[0];
+ for(let i=1;i<n;i++)s.push(s[i-1]+d(i));const S=s[n-1],y0=y[0],yE=y[n-1];
+ // le profil rejoint exactement la hauteur des deux extrémités (pas de falaise à l’arrivée) tout en respectant la pente maximale
+ const g=y.map((v,i)=>{const lo=Math.max(y0-L*s[i],yE-L*(S-s[i])),hi=Math.min(y0+L*s[i],yE+L*(S-s[i]));return lo<=hi?clamp(v,lo,hi):(lo+hi)/2});
  for(let i=1;i<n;i++)g[i]=clamp(g[i],g[i-1]-L*d(i),g[i-1]+L*d(i));
  for(let i=n-2;i>=0;i--)g[i]=clamp(g[i],g[i+1]-L*d(i+1),g[i+1]+L*d(i+1));
  const o=g.slice();for(let i=0;i<n;i++){let t=0,c=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<n){t+=o[j];c++}}g[i]=t/c}
- pts.forEach((p,i)=>p.g=p.y<WATER?p.y:g[i])}
+ g[0]=y0;g[n-1]=yE;pts.forEach((p,i)=>p.g=p.y<WATER?p.y:g[i])}
 function register(cls,a,b,pts){const path={cls,a,b,pts,cross:[]};PATHS.push(path);
  for(let i=0;i<pts.length-1;i++)addSeg({ax:pts[i].x,az:pts[i].z,bx:pts[i+1].x,bz:pts[i+1].z,w0:pts[i].w,w1:pts[i+1].w,g0:pts[i].g,g1:pts[i+1].g,wet:pts[i].y<WATER||pts[i+1].y<WATER,cls});
  for(let i=1;i<pts.length-1;i++)if(pts[i].y<WATER){let j=i;while(j+1<pts.length-1&&pts[j+1].y<WATER)j++;
@@ -56,9 +60,12 @@ function gradeAt(x,z){const l=buckets.get((Math.floor(x/BK)+50)*200+Math.floor(z
 // Hauteur marchable (pont, pierres, sinon terrain) : pour les futurs déplacements du joueur
 export function groundY(x,z){for(const b of BRIDGES){const dx=x-b.x,dz=z-b.z,u=dx*Math.cos(b.yaw)+dz*Math.sin(b.yaw),v=-dx*Math.sin(b.yaw)+dz*Math.cos(b.yaw);if(Math.abs(u)<=b.len/2&&Math.abs(v)<=b.hw)return b.y+.05}
  for(const p of STONES)if(Math.hypot(x-p[0],z-p[1])<.6)return .1;return H(x,z)}
+// Rues du village : mêmes segments que les chemins, sans terrassement (g = hauteur du sol)
+export function addStreet(ctrl,w){const pts=[];for(let i=0;i<ctrl.length-1;i++){const[a,b]=[ctrl[i],ctrl[i+1]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+ pts.push(ctrl[ctrl.length-1]);const q=pts.map(([x,z])=>{const y=H(x,z);return{x,z,w,y,g:y,y0:y}});register('street',{},{},q)}
 export function planNetwork(pois){prepare();const S=SITES,near=p=>S.reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,S[0]);
  const E=[['main',S[0],S[1]],['main',S[1],S[3]],['main',S[1],S[2]],['main',S[3],S[4]],['main',S[1],S[5]],['main',S[2],S[6]], // exploration principale
-  ['sec',S[0],S[6]],['sec',S[3],S[7]],['sec',S[7],S[4]],['ancient',S[7],S[5]]];                                              // secondaire + ancienne route
+  ['sec',S[0],S[6]],['sec',S[3],S[7]],['sec',S[7],S[4]],['ancient',S[7],S[5]],['main',S[1],S[8]],['sec',S[9],near(S[9])],['sec',S[10],near(S[10])]];                                              // secondaire + ancienne route
  for(const k in pois.nodes)E.push([k==='vale'?'secret':'sec',pois.nodes[k],near(pois.nodes[k])]);                                // points d’intérêt
  const made=[];E.forEach(([cls,a,b],i)=>{const wp=cls==='main'?30:6,raw=astar(a,b,.8,wp)||astar(a,b,.95,wp); // les chemins secondaires acceptent un gué, les principaux préfèrent contourner ou bâtir un pont
   if(raw&&raw.length>1)made.push({cls,a,b,pts:shape(raw,a,b,cls,i)})});

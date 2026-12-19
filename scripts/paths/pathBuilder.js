@@ -21,7 +21,7 @@ export function buildPaths(scene){
  spawn(scene,STONE,STONES.map(p=>({x:p[0],z:p[1],y:-.2,s:.9+rnd()*.4,c:rnd(),r:rnd()})));
  const it={pebble:[],mossy:[],boulder:[],grass:[],grassTall:[],fern:[],bush:[],root:[],flag:[],stele:[]};
  const add=(k,x,z,s,sink=.04,ex)=>it[k].push({x,z,y:H(x,z)-sink*s,s,c:rnd(),r:rnd(),...ex});
- PATHS.forEach(p=>{const pts=p.pts,wild=p.cls==='secret'||p.cls==='ancient';
+ PATHS.forEach(p=>{if(p.cls==='street')return;const pts=p.pts,wild=p.cls==='secret'||p.cls==='ancient';
   for(let i=1;i<pts.length-1;i+=2){const a=pts[i-1],b=pts[i+1],c=pts[i];if(c.y<-.2)continue;
    const tx=b.x-a.x,tz=b.z-a.z,L=Math.hypot(tx,tz)||1,nx=-tz/L,nz=tx/L,yaw=Math.atan2(tx,tz),side=rnd()<.5?-1:1,off=c.w/2*(1.05+rnd()*.7),ex=c.x+nx*side*off,ez=c.z+nz*side*off,sl=slope(ex,ez);
    if(rnd()<.35)add('pebble',ex,ez,.8+rnd()*.6,.03);
