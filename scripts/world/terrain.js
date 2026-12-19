@@ -1,7 +1,8 @@
 // Terrain coloré (herbe, sable, roche, neige, chemins) + eau.
 import * as THREE from 'three';
-import {sm,hash,fbm} from './noise.js';
-import {SIZE,H,pathD} from './worldData.js';
+import {sm,hash,fbm,clamp} from './noise.js';
+import {SIZE,H,riverX} from './worldData.js';
+import {pathAt} from '../paths/network.js';
 export function buildTerrain(scene){
 const geo=new THREE.PlaneGeometry(SIZE,SIZE,150,150);geo.rotateX(-Math.PI/2);
 const P=geo.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,H(P.getX(i),P.getZ(i)));
