@@ -8,6 +8,7 @@ import {buildLandmarks} from './world/landmarks.js';
 import {planNetwork} from './paths/network.js';
 import {buildPaths} from './paths/pathBuilder.js';
 import {planPOIs1,planPOIs2,buildPOIs} from './poi/pointsOfInterest.js';
+import {planStructures,buildStructures} from './buildings/structures.js';
 import {createAtmosphere} from './world/atmosphere.js';
 import {createMarkers} from './world/markers.js';
 import {ViewerCamera} from './camera/viewerCamera.js';
@@ -21,10 +22,10 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-p
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.5,1600);
 // Planification : lieux -> réseau de chemins -> lieux le long des chemins (avant la construction du terrain)
-planNetwork(planPOIs1());planPOIs2();
+planNetwork(planPOIs1());planPOIs2();planStructures();
 const {water,waterMat,waterTex}=buildTerrain(scene);buildLandmarks(scene);
 // La végétation se construit juste après le premier affichage du terrain
-setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
+setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);buildStructures(scene);updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
 const atmo=createAtmosphere(scene,waterMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
 hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen});
 if(!fullscreenSupported())hud.hideFullscreen();
