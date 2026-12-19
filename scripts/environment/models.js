@@ -45,3 +45,4 @@ export const MODELS={
  log:m(P(cyl(.38,.42,3.6,7),0x6a4a30,[0,.38,0],[1,1,1],[0,0,Math.PI/2],0x7c5a3c),P(ico(.5),MOSS,[.2,.78,0],[2.2,.25,.7])),
  stump:m(P(cyl(.45,.62,.7,7),0x6a4a30,[0,.35,0]),P(ico(.4),MOSS,[.2,.7,0],[1.3,.3,.9])),
  mushRed:mush(0xc8553d,0xe8dcc4),mushBrown:mush(0xa07a52,0xe8dcc4),mushGlow:mush(0x66e0ff,0xcfe9f2)};
+export {P,m,G,cyl,ico,cone};
