@@ -41,6 +41,12 @@
   <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>
   <p>Tournez votre téléphone</p>
 </section>
+<script>
+// Affiche à l’écran toute erreur de chargement (utile pour le diagnostic sur téléphone)
+(function(){function show(t){var d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:40vh;overflow:auto;margin:0;padding:10px;background:rgba(60,10,10,.92);color:#ffd9d9;font:12px/1.4 monospace;z-index:99;white-space:pre-wrap;user-select:text';document.body.appendChild(d)}d.textContent+=t+'\n'}
+addEventListener('error',function(e){show('Erreur : '+(e.message||'chargement impossible')+(e.filename?'\n'+e.filename.split('/').slice(-2).join('/')+':'+e.lineno:'')+(e.target&&e.target.src?'\n'+e.target.src:''))},true);
+addEventListener('unhandledrejection',function(e){show('Erreur : '+(e.reason&&e.reason.message||e.reason))})})();
+</script>
 <script type="module" src="scripts/main.js"></script>
 </body>
 </html>
