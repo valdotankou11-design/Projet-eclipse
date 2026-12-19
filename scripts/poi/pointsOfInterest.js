@@ -31,7 +31,7 @@ export function planPOIs2(){
  const at=(path,f,off)=>{if(!path)return null;const i=Math.floor(path.pts.length*f),a=path.pts[i-1],b=path.pts[i+1],c=path.pts[i],tx=b.x-a.x,tz=b.z-a.z,l=Math.hypot(tx,tz)||1;
   return{x:c.x+(-tz/l)*off,z:c.z+(tx/l)*off,yaw:Math.atan2(tx,tz),y:c.y}};
  const main=PATHS.find(q=>q.cls==='main'&&q.a===SITES[1]&&q.b===SITES[3]);
- for(const off of[7,-7,9,-9]){const r=at(main,.45,off);if(r&&r.y>.8&&flat(r.x,r.z,4)<1.5){POIS.push({t:'rest',...r});clearing(r.x,r.z,6);break}}
+ for(const off of[7,-7,9,-9]){const r=at(main,.45,off);if(r&&r.y>.8&&flat(r.x,r.z,4)<1.5){POIS.push({t:'rest',...r,off});clearing(r.x,r.z,6);break}}
  const sec=at(PATHS.find(q=>q.cls==='secret'),.55,0);if(sec&&sec.y>.5){POIS.push({t:'gate',...sec});clearing(sec.x,sec.z,3.5)}
  const old=at(PATHS.find(q=>q.cls==='ancient'),.5,4);if(old){POIS.push({t:'relics',...old});clearing(old.x,old.z,6)}}
 // Modèles propres aux points d’intérêt
