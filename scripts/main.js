@@ -1,1 +1,27 @@
-
+// Point d’entrée : assemble le monde (équivalent de World_Main.tscn).
+import * as THREE from 'three';
+import {buildTerrain} from './world/terrain.js';
+import {buildVegetation} from './environment/vegetation.js';
+import {buildNature} from './environment/nature.js';
+import {updateDetail} from './environment/scatter.js';
+import {buildLandmarks} from './world/landmarks.js';
+import {createAtmosphere} from './world/atmosphere.js';
+import {createMarkers} from './world/markers.js';
+import {ViewerCamera} from './camera/viewerCamera.js';
+import {initHud} from './ui/hud.js';
+import {enterFullscreen,toggleFullscreen,fullscreenSupported} from './ui/screen.js';
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.5,1600);
+const {water,waterMat,waterTex}=buildTerrain(scene);buildLandmarks(scene);
+// La végétation se construit juste après le premier affichage du terrain
+setTimeout(()=>{const trees=buildVegetation(scene);buildNature(scene,trees);updateDetail(cam.position)},30);
+const atmo=createAtmosphere(scene,waterMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
+const hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen});
+if(!fullscreenSupported())hud.hideFullscreen();
+view.onMode=m=>hud.setView(m);hud.setView('tour',true);
+document.getElementById('enter').onclick=async()=>{await enterFullscreen();document.getElementById('intro').classList.add('gone');hud.showHint()};
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+['resize','orientationchange','fullscreenchange'].forEach(e=>addEventListener(e,resize));resize();
+let t=0,f=0;R.setAnimationLoop(()=>{t+=.016;waterTex.offset.x+=.0004;waterTex.offset.y+=.00025;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;atmo.update();view.update();R.render(scene,cam)});
