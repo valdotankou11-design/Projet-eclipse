@@ -1,6 +1,6 @@
 // Géographie du monde : relief, rivière, emplacements libres, chemins.
 import {clamp,mix,sm,fbm} from './noise.js';
-export const SIZE=450,HALF=225;
+export const SIZE=640,HALF=320,MESH=900; // zone jouable 640 m ; le maillage s’étend jusqu’à 900 m (côte et mer)
 export const riverX=z=>Math.sin(z*.012)*50-40+Math.sin(z*.035)*6;
 // Emplacements plats réservés (AUCUN bâtiment). l = surélévation, k = étendue du raccord au relief (1,7 par défaut).
 export const SITES=[
@@ -8,17 +8,17 @@ export const SITES=[
 {n:'Village central',x:60,z:15,r:30,l:0,c:0xffd27a},
 {n:'Campement',x:-90,z:70,r:15,l:0,c:0xffa66b},
 {n:'Point de téléportation',x:10,z:-65,r:11,l:3,tr:1.3,c:0xb48cff},
-{n:'Château',x:-140,z:-90,r:32,l:9,c:0xff7b8a},
-{n:'Donjon',x:150,z:-115,r:18,l:2,k:3.4,c:0x6fd6ff},
-{n:'Aire d’événements',x:-40,z:120,r:26,l:0,tr:.72,c:0xf2e27a},
+{n:'Château',x:-175,z:-110,r:32,l:9,c:0xff7b8a},
+{n:'Donjon',x:168,z:-130,r:18,l:2,k:3.4,c:0x6fd6ff},
+{n:'Aire d’événements',x:-60,z:150,r:26,l:0,tr:.72,c:0xf2e27a},
 {n:'Relais de voyage',x:-20,z:-150,r:13,l:1,k:3,tr:.7,c:0x9fe3d0},
 {n:'Avant-poste',x:102,z:-66,r:18,l:0,k:2.2,c:0xff9a6b},
-{n:'Sanctuaire',x:-14,z:-104,r:20,l:0,c:0x9fd8ff},
-{n:'Monolithe',x:128,z:20,r:9,l:0,c:0xe6c3ff}];
+{n:'Sanctuaire',x:-95,z:-30,r:20,l:0,tr:.95,c:0x9fd8ff},
+{n:'Monolithe',x:150,z:45,r:9,l:0,tr:1.2,c:0xe6c3ff}];
 function rawH(x,z){const r=Math.hypot(x,z)/HALF;
-const n=fbm(x*.012,z*.012,4),hills=n*16*(.45+.55*sm(.1,.6,r));
-const ridge=1-Math.abs(2*fbm(x*.02+9,z*.02,3)-1),mt=sm(.58,1.02,r)*(60+ridge*70);
-const base=3+hills+mt,w=Math.exp(-Math.pow(x-riverX(z),2)/121)*(1-sm(.6,.78,r));
+const n=fbm(x*.012,z*.012,4),hills=n*18*(.45+.55*sm(.1,.6,r));
+const ridge=1-Math.abs(2*fbm(x*.02+9,z*.02,3)-1),mt=sm(.58,1.02,r)*(60+ridge*70)*(1-sm(1,1.3,r));
+const base=3+hills+mt-sm(1,1.32,r)*18,w=Math.exp(-Math.pow(x-riverX(z),2)/121)*(1-sm(.6,.78,r));
 return mix(base,-1.2,w)}
 SITES.forEach(s=>s.y=rawH(s.x,s.z)+s.l);
 let _gr=null;export const usePathGrade=f=>{_gr=f}; // terrassement le long des chemins (branché par scripts/paths/network.js)

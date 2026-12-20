@@ -7,7 +7,7 @@ const PRE=[
 {n:'Crépuscule',top:0x4a3a7a,hor:0xff9a62,fog:0xd9a38a,sun:0xff8a50,si:.9,hi:.5,sp:[260,60,80],hc:0xffc9a0,st:.4,fd:.3},
 {n:'Nuit',top:0x070b2a,hor:0x2a3770,fog:0x1b2650,sun:0x8fa8ff,si:.3,hi:.4,sp:[-150,200,100],hc:0x6f86d0,st:1,fd:1}];
 export function createAtmosphere(scene,waterMat){
-scene.fog=new THREE.Fog(0xbcd8ee,120,650);
+scene.fog=new THREE.Fog(0xbcd8ee,160,900);
 const hemi=new THREE.HemisphereLight(0xbfe0ff,0x5c6b3a,.75*K),sun=new THREE.DirectionalLight(0xfff0cc,1.1*K);scene.add(hemi,sun);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(900,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
 uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()}},
