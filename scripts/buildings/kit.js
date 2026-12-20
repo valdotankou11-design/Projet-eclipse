@@ -21,7 +21,7 @@ const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new 
 export function put(dst,p,x=0,y=0,z=0,ry=0,s=1){M4.compose(V.set(x,y,z),Q.setFromEuler(E.set(0,ry,0)),Sc.set(s,s,s));
  for(const g of p.s)dst.s.push(g.clone().applyMatrix4(M4));for(const g of p.g||[])dst.g.push(g.clone().applyMatrix4(M4));return dst}
 export function cluster(){const c=piece();c.add=(p,x,y,z,ry,s)=>put(c,p,x,y,z,ry,s);
- c.mesh=scene=>{if(c.s.length)scene.add(new THREE.Mesh(mergeGeometries(c.s),BMAT));if(c.g.length)scene.add(new THREE.Mesh(mergeGeometries(c.g),GLOW))};return c}
+ c.mesh=scene=>{if(c.s.length){const m=new THREE.Mesh(mergeGeometries(c.s),BMAT);m.castShadow=m.receiveShadow=true;scene.add(m)}if(c.g.length)scene.add(new THREE.Mesh(mergeGeometries(c.g),GLOW))};return c}
 // ---- toitures ----
 function gable(w,d,y,rh,c1,c2,wall,o=.35){const x0=-w/2-o,x1=w/2+o,zf=d/2+o,y1=y+rh;
  return[quad([x0,y,zf],[x1,y,zf],[x1,y1,0],[x0,y1,0],c1,c2),quad([x1,y,-zf],[x0,y,-zf],[x0,y1,0],[x1,y1,0],c1,c2),
