@@ -13,7 +13,8 @@ export function sample(x,z,riverX){const h=H(x,z),dr=x-riverX(z);
 import {riverX} from '../world/worldData.js';
 export const river=()=>{const z=(rnd()-.5)*SIZE*.9;return[riverX(z)+(rnd()-.5)*36,z]};
 // Placement : test(s,x,z) renvoie 0 (refus) ou {s:échelle, v:variante, sink:enfoncement}. Le pied suit le point le plus bas : rien ne flotte.
-export function place(n,tries,rad,test,gen){const out=[];
+export function place(n,tries,rad,test,gen){const out=[],K=(SIZE/450)**2;if(!gen){n=Math.round(n*K*.85);tries=Math.round(tries*K)}else tries=Math.round(tries*1.5); // le monde est plus grand : même densité
+ 
  for(let i=0;i<tries&&out.length<n;i++){const[x,z]=gen?gen():[(rnd()-.5)*SIZE*.97,(rnd()-.5)*SIZE*.97],r=test(sample(x,z,riverX),x,z);if(!r)continue;
   const k=r.s??1,q=rad*k;out.push({x,z,s:k,v:r.v,c:rnd(),r:rnd(),y:Math.min(H(x,z),H(x+q,z),H(x-q,z),H(x,z+q),H(x,z-q))-(r.sink??.05)*k})}
  return out}
