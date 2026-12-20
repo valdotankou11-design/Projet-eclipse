@@ -17,14 +17,14 @@ export function buildVegetation(scene){
   if(rnd()>s.forest*.95+s.plain*.05+s.wet*.3+s.my*.3+s.alt*.12)return 0;
   const key=Math.floor(x/4)+','+Math.floor(z/4);if(occ.has(key))return 0;occ.add(key);
   const v=species(s);if(v==='ancient')nAnc++;if(v==='magical')nMag++;const[a,b]=SC[v];return{v,s:a+rnd()*(b-a)}});
- for(const v in SC)spawn(scene,M[v],trees.filter(t=>t.v===v));
+ for(const v in SC)spawn(scene,M[v],trees.filter(t=>t.v===v),{chunk:200}); // blocs : le rendu et les ombres ignorent ce qui est hors champ
  const orbs=[];trees.filter(t=>t.v==='magical').forEach(t=>{for(let i=0;i<5;i++){const a=rnd()*6.283,d=(1+rnd()*1.8)*t.s;orbs.push({x:t.x+Math.cos(a)*d,z:t.z+Math.sin(a)*d,y:t.y+(3.2+rnd()*3)*t.s,s:t.s,c:rnd(),r:rnd()})}});
  spawn(scene,M.orb,orbs,{mat:GLOW});
  // Buissons : lisières, sous-bois, bords de chemin ; arbustes secs en altitude.
  const bush=place(1100,9000,.8,s=>{if(s.h<.7||s.h>34||s.sl>.6||s.pd<3.5||s.sd<2)return 0;
   if(rnd()>s.forest*.55+s.plain*.1+s.wet*.4+s.alt*.25+(s.pd<9?.25:0))return 0;
   return{v:s.alt>.3?'shrub':((s.plain>.6||s.pd<9)&&rnd()<.4?'bushFlower':'bush'),s:.7+rnd()*.9}});
- ['bush','bushFlower','shrub'].forEach(v=>spawn(scene,M[v],bush.filter(t=>t.v===v)));
+ ['bush','bushFlower','shrub'].forEach(v=>spawn(scene,M[v],bush.filter(t=>t.v===v),{chunk:200}));
  // Herbes (affichées près de la caméra uniquement)
  const gr=place(7500,16000,.1,s=>{if(s.h<.5||s.sl>.55||s.pd<2.2||s.sd<0||s.alt>.6)return 0;
   if(rnd()>s.plain*.9+s.forest*.3+s.wet*.6)return 0;const tall=s.wet>.25||rnd()<.2;return{v:tall?'grassTall':'grass',s:tall?.9+rnd()*.6:.7+rnd()*.7}});

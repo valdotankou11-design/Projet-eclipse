@@ -26,5 +26,5 @@ export function spawn(scene,geo,items,o={}){const{mat=MAT,chunk=0,range=0,fn}=o,
  for(const g of groups.values()){const im=new THREE.InstancedMesh(geo,mat,g.length);
   g.forEach((t,i)=>{D.position.set(t.x,t.y,t.z);D.scale.setScalar(t.s);D.rotation.set(0,t.c*6.283,0);if(fn)fn(t,D);D.updateMatrix();im.setMatrixAt(i,D.matrix);
    const v=.86+t.r*.26;im.setColorAt(i,C.setRGB(v,v,v*(.96+t.c*.08)))});
-  scene.add(im);if(range){let cx=0,cz=0;g.forEach(t=>{cx+=t.x;cz+=t.z});DETAIL.push({im,x:cx/g.length,z:cz/g.length,r:range+chunk*.75})}}}
+  im.castShadow=!range&&mat===MAT;im.receiveShadow=true;scene.add(im);if(range){let cx=0,cz=0;g.forEach(t=>{cx+=t.x;cz+=t.z});DETAIL.push({im,x:cx/g.length,z:cz/g.length,r:range+chunk*.75})}}}
 export function updateDetail(p){for(const d of DETAIL)d.im.visible=Math.hypot(p.x-d.x,p.z-d.z)<d.r}

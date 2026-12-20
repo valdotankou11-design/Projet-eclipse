@@ -7,7 +7,7 @@ export function buildNature(scene,trees){
  const rocks=place(520,9000,1,s=>{if(s.h<.6||s.sd<2||s.pd<3.5)return 0;
   if(rnd()>s.alt*.8+(s.sl>.3?.5:0)+s.forest*.1+s.wet*.05)return 0;const big=s.alt>.3;
   return{v:big?(rnd()<.35?'spire':rnd()<.5?'slab':'boulder'):((s.forest>.3||s.wet>.2)&&rnd()<.6?'mossy':'boulder'),s:big?1+rnd()*3:.5+rnd()*1.6,sink:.25}});
- ['boulder','slab','spire','mossy'].forEach(v=>spawn(scene,M[v],rocks.filter(t=>t.v===v)));
+ ['boulder','slab','spire','mossy'].forEach(v=>spawn(scene,M[v],rocks.filter(t=>t.v===v),{chunk:200}));
  // Petites pierres : autour des gros rochers et sur les berges
  const peb=[];rocks.forEach(t=>{if(t.s>1.2&&rnd()<.6)for(let i=0;i<2;i++){const a=rnd()*6.283,d=(1.3+rnd())*t.s,x=t.x+Math.cos(a)*d,z=t.z+Math.sin(a)*d;peb.push({x,z,y:H(x,z)-.03,s:.8+rnd()*.7,c:rnd(),r:rnd()})}});
  peb.push(...place(260,4000,.2,s=>s.h>-.3&&s.h<.9&&s.sl<.5?{s:.7+rnd()*.8,sink:.03}:0,river));
