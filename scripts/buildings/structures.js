@@ -11,7 +11,7 @@ const PI=Math.PI,loc=(x,z,ry,lx,lz)=>[x+Math.cos(ry)*lx+Math.sin(ry)*lz,z-Math.s
 const clear=(x,z,r)=>CLEARINGS.push({x,z,r});
 function foot(x,z,ry,hw,hd,tol=1.6){let t=-1e9,b=1e9;for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]]){const[px,pz]=loc(x,z,ry,sx*hw,sz*hd),h=H(px,pz);t=Math.max(t,h);b=Math.min(b,h)}return{t,b,ok:t-b<tol&&b>.6}}
 function add(cl,k,a,x,z,ry,hw=0,hd=0,o={}){const f=hw?foot(x,z,ry,hw,hd,o.tol):{t:H(x,z)+.03,b:0,ok:true};if(!f.ok&&!o.force)return false;
- LAYOUT.push({cl,k,a,x,z,ry,y:f.t-.05,s:o.s||1});if(hw&&o.col!==false)COLLIDERS.push({k,x,z,hw,hd,ry,h:o.h||4});return true}
+ LAYOUT.push({cl,k,a,x,z,ry,y:f.t-.05,s:o.s||1,fn:o.fn});if(hw&&o.col!==false)COLLIDERS.push({k,x,z,hw,hd,ry,h:o.h||4});return true}
 // cherche autour de (cx,cz) un emplacement plat pour une emprise hw x hd
 function seek(cx,cz,rs,hw,hd,ryf){for(const r of rs)for(let k=0;k<8;k++){const a=k*PI/4+rnd()*.3,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,ry=ryf(x,z,a);if(foot(x,z,ry,hw,hd).ok)return{x,z,ry}}return null}
 function approach(s){for(const p of PATHS){if(p.cls==='street')continue;if(p.a===s)return p.pts[0];if(p.b===s)return p.pts[p.pts.length-1]}return null}
@@ -72,6 +72,7 @@ function landmarks(){
  s=S[7];add('ruin','portal',[],s.x,s.z,0,3.5,3.5,{force:1,h:3.5})}
 export function planStructures(){village();camp();wild();landmarks()}
 export function buildStructures(scene){const cl=new Map();
- for(const it of LAYOUT){let c=cl.get(it.cl);if(!c){c=K.cluster();cl.set(it.cl,c)}c.add(K[it.k](...it.a),it.x,it.y,it.z,it.ry,it.s)}
+ for(const it of LAYOUT){let c=cl.get(it.cl);if(!c){c=K.cluster();cl.set(it.cl,c)}c.add((it.fn||K[it.k])(...it.a),it.x,it.y,it.z,it.ry,it.s)}
  for(const c of cl.values())c.mesh(scene);
  spawn(scene,M.oakGreen,TREES);return{clusters:cl.size,items:LAYOUT.length}}
+export {add,foot,seek,approach,loc,toward,clear,segD};

@@ -151,3 +151,4 @@ export function sanctuary(){const c=piece(),w=0xd8dde8,w2=0xf0f3f8;
 export function monolith(){const c=piece();c.s.push(B(0x6f6a64,0,-1.5,0,8,3,8),B(0x6f6a64,0,.5,0,8,1,8),B(0x7d7872,0,1.4,0,6.2,.8,6.2),B(ST,0,2.1,0,4.6,.7,4.6,ST2),P(cyl(.7,2.3,36,4),0x5f5a58,[0,20.5,0],[1,1,1],[0,PI/4,0],0x9a948a),P(cone(.7,2.4,4),GOLD,[0,39,0],[1,1,1],[0,PI/4,0],0xf0d48a));
  for(let k=0;k<7;k++){const y=7+k*4.2,r=2.3-1.6*(y-2.5)/36*1,off=.707*(2.3-1.6*((y-2.5)/36))+.05;c.g.push(B(CY,off,y,0,.08,1.4,.5),B(CY,-off,y,0,.08,1.4,.5),B(0x9fd8ff,0,y+1.5,off,.5,.9,.08),B(0x9fd8ff,0,y+1.5,-off,.5,.9,.08))}
  for(let i=0;i<4;i++){const a=i*PI/2+.5;c.s.push(O(0x7d7872,Math.cos(a)*6.5,.9,Math.sin(a)*6.5,1.3,[.7,1.8,.7],0x9a948a))}return c}
+export {B,Y,Co,O,quad,tri,courses,merlons,gable,hip,piece,GL,IRON,GOLD,WOOD,ST,ST2,CY};
