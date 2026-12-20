@@ -38,7 +38,8 @@ function grade(pts){const n=pts.length,L=.42;let last=pts[0].y;const y=pts.map(p
  for(let i=1;i<n;i++)g[i]=clamp(g[i],g[i-1]-L*d(i),g[i-1]+L*d(i));
  for(let i=n-2;i>=0;i--)g[i]=clamp(g[i],g[i+1]-L*d(i+1),g[i+1]+L*d(i+1));
  const o=g.slice();for(let i=0;i<n;i++){let t=0,c=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<n){t+=o[j];c++}}g[i]=t/c}
- g[0]=y0;g[n-1]=yE;pts.forEach((p,i)=>p.g=p.y<WATER?p.y:g[i])}
+ g[0]=y0;g[n-1]=yE;for(let i=1;i<n;i++)g[i]=clamp(g[i],g[i-1]-L*d(i),g[i-1]+L*d(i));for(let i=n-2;i>=0;i--)g[i]=clamp(g[i],g[i+1]-L*d(i+1),g[i+1]+L*d(i+1)); // la pente reste respectée jusqu'au bout
+ pts.forEach((p,i)=>p.g=p.y<WATER?p.y:g[i])}
 function register(cls,a,b,pts){const path={cls,a,b,pts,cross:[]};PATHS.push(path);
  for(let i=0;i<pts.length-1;i++)addSeg({ax:pts[i].x,az:pts[i].z,bx:pts[i+1].x,bz:pts[i+1].z,w0:pts[i].w,w1:pts[i+1].w,g0:pts[i].g,g1:pts[i+1].g,wet:pts[i].y<WATER||pts[i+1].y<WATER,cls});
  for(let i=1;i<pts.length-1;i++)if(pts[i].y<WATER){let j=i;while(j+1<pts.length-1&&pts[j+1].y<WATER)j++;
@@ -63,7 +64,7 @@ export function groundY(x,z){for(const b of BRIDGES){const dx=x-b.x,dz=z-b.z,u=d
 // Rues du village : mêmes segments que les chemins, sans terrassement (g = hauteur du sol)
 export function addStreet(ctrl,w){const pts=[];for(let i=0;i<ctrl.length-1;i++){const[a,b]=[ctrl[i],ctrl[i+1]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
  pts.push(ctrl[ctrl.length-1]);const q=pts.map(([x,z])=>{const y=H(x,z);return{x,z,w,y,g:y,y0:y}});register('street',{},{},q)}
-export function planNetwork(pois){prepare();const S=SITES,near=p=>S.reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,S[0]);
+export function planNetwork(pois){prepare();const S=SITES,near=p=>S.filter(s=>!s.hidden).reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,S[0]);
  const E=[['main',S[0],S[1]],['main',S[1],S[3]],['main',S[1],S[2]],['main',S[3],S[4]],['main',S[1],S[5]],['main',S[2],S[6]], // exploration principale
   ['sec',S[0],S[6]],['sec',S[3],S[7]],['sec',S[7],S[4]],['ancient',S[7],S[5]],['main',S[1],S[8]],['sec',S[9],near(S[9])],['sec',S[10],near(S[10])],['sec',S[6],S[1]]];                                              // secondaire + ancienne route
  for(const k in pois.nodes)E.push([k==='vale'?'secret':'sec',pois.nodes[k],near(pois.nodes[k])]);                                // points d’intérêt
