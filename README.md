@@ -18,6 +18,7 @@ Voir `docs/DEPLOIEMENT.md`.
 - `scripts/buildings/` : Mission 4 — kit d’architecture (kit.js) et implantation village, camps, ruines, château, avant-poste, sanctuaire, monolithe (structures.js ; `COLLIDERS` = boîtes de collision simples)
 - `scripts/teleportation/` : Mission 5 — installations de téléportation (registre `TELEPORTERS`)
 - `scripts/events/` : Mission 5 — gestionnaire d’événements saisonniers et emplacements (E = afficher les emplacements, `?event=christmas`)
+- `scripts/tools/` : Mission 6 — audit géométrique (audit.js)
 - `scripts/ui/` : menu discret (hud.js), plein écran et paysage (screen.js)
 - `styles/main.css` : apparence de l’interface
 - `scripts/camera/` : caméra de visualisation temporaire
@@ -28,3 +29,5 @@ Les emplacements libres (village, château, campement, donjon, téléportation, 
 V : menu · 1 à 4 : points de vue · T : ambiance · M : emplacements · F : plein écran · WASD : déplacement
 
 Mission 5 : `scripts/buildings/specialPlaces.js` (aire événementielle, donjons, relais, sanctuaire, observatoire ; registres `PLACES` et `DOORS`).
+
+Mission 6 : monde 640 m (voir `docs/MISSION_06.md`), grottes et tunnels (`scripts/buildings/caves.js`).
