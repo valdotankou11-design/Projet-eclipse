@@ -65,7 +65,7 @@ export function addStreet(ctrl,w){const pts=[];for(let i=0;i<ctrl.length-1;i++){
  pts.push(ctrl[ctrl.length-1]);const q=pts.map(([x,z])=>{const y=H(x,z);return{x,z,w,y,g:y,y0:y}});register('street',{},{},q)}
 export function planNetwork(pois){prepare();const S=SITES,near=p=>S.reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,S[0]);
  const E=[['main',S[0],S[1]],['main',S[1],S[3]],['main',S[1],S[2]],['main',S[3],S[4]],['main',S[1],S[5]],['main',S[2],S[6]], // exploration principale
-  ['sec',S[0],S[6]],['sec',S[3],S[7]],['sec',S[7],S[4]],['ancient',S[7],S[5]],['main',S[1],S[8]],['sec',S[9],near(S[9])],['sec',S[10],near(S[10])]];                                              // secondaire + ancienne route
+  ['sec',S[0],S[6]],['sec',S[3],S[7]],['sec',S[7],S[4]],['ancient',S[7],S[5]],['main',S[1],S[8]],['sec',S[9],near(S[9])],['sec',S[10],near(S[10])],['sec',S[6],S[1]]];                                              // secondaire + ancienne route
  for(const k in pois.nodes)E.push([k==='vale'?'secret':'sec',pois.nodes[k],near(pois.nodes[k])]);                                // points d’intérêt
  const made=[];E.forEach(([cls,a,b],i)=>{const wp=cls==='main'?30:6,raw=astar(a,b,.8,wp)||astar(a,b,.95,wp); // les chemins secondaires acceptent un gué, les principaux préfèrent contourner ou bâtir un pont
   if(raw&&raw.length>1)made.push({cls,a,b,pts:shape(raw,a,b,cls,i)})});
