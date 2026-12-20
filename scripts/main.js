@@ -7,8 +7,8 @@ import {updateDetail} from './environment/scatter.js';
 import {buildLandmarks} from './world/landmarks.js';
 import {planNetwork} from './paths/network.js';
 import {buildPaths} from './paths/pathBuilder.js';
-import {planPOIs1,planPOIs2,buildPOIs} from './poi/pointsOfInterest.js';
-import {planStructures,buildStructures} from './buildings/structures.js';
+import {planPOIs1,planPOIs2,buildPOIs,POIS} from './poi/pointsOfInterest.js';
+import {planStructures,buildStructures,LAYOUT} from './buildings/structures.js';
 import {planSpecial,buildSpecial,PLACES,DOORS} from './buildings/specialPlaces.js';
 import {TELEPORTERS,animateTeleporters} from './teleportation/teleporters.js';
 import {EventManager} from './events/eventManager.js';
@@ -26,16 +26,16 @@ R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.5,1600);
 // Planification : lieux -> réseau de chemins -> lieux le long des chemins (avant la construction du terrain)
 planNetwork(planPOIs1());planPOIs2();planStructures();planSpecial();
-const {water,waterMat,waterTex}=buildTerrain(scene);buildLandmarks(scene);
+const {water,waterMat,waterTex,terrainMat}=buildTerrain(scene);buildLandmarks(scene);
 // La végétation se construit juste après le premier affichage du terrain
-setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);buildStructures(scene);buildSpecial(scene);updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
-const atmo=createAtmosphere(scene,waterMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
-hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen});
+setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);buildStructures(scene);buildSpecial(scene);atmo.finish({scene,LAYOUT,PLACES,TELEPORTERS,POIS});updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
+const atmo=createAtmosphere(scene,waterMat,R,terrainMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
+hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen,onShadows:()=>atmo.toggleShadows()});
 if(!fullscreenSupported())hud.hideFullscreen();
 view.onMode=m=>hud.setView(m);hud.setView('tour',true);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 ['resize','orientationchange','fullscreenchange'].forEach(e=>addEventListener(e,resize));resize();
-let t=0,f=0;R.setAnimationLoop(()=>{t+=.016;animateTeleporters(t);waterTex.offset.x+=.0004;waterTex.offset.y+=.00025;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;atmo.update();view.update();R.render(scene,cam)});
+let t=0,f=0;R.setAnimationLoop(()=>{t+=.016;animateTeleporters(t);waterTex.offset.x+=.0004;waterTex.offset.y+=.00025;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;view.update();atmo.update(t,view.tg,cam,view.dist);R.render(scene,cam)});
 
 // Événements saisonniers : activables à la main, indépendamment de la date. Touche E : afficher les emplacements ; ?event=christmas : activer un événement.
 EventManager.init(scene);
