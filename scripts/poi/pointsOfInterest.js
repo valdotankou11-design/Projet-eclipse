@@ -7,20 +7,21 @@ import {rnd,spawn,MAT,GLOW} from '../environment/scatter.js';
 const POIS=[],nodes={},box=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
 const flat=(x,z,r)=>{const c=H(x,z);let t=0;for(let i=0;i<8;i++)t=Math.max(t,Math.abs(H(x+Math.cos(i*.785)*r,z+Math.sin(i*.785)*r)-c));return t};
 const far=(x,z,d)=>SITES.every(s=>Math.hypot(x-s.x,z-s.z)>s.r+d)&&Math.abs(x-riverX(z))>d;
-const near=p=>SITES.reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,SITES[0]);
+const near=p=>SITES.filter(s=>!s.hidden).reduce((b,s)=>Math.hypot(s.x-p.x,s.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?s:b,SITES[0]);
 function spot(cx,cz,R,test){let best=null;for(let i=0;i<500;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,sc=test(x,z,H(x,z));if(sc!==false&&(!best||sc>best.sc))best={x,z,sc}}return best}
 const find=f=>{for(const t of[1.2,2.5,5]){const r=f(t);if(r)return r}return null};
 const clearing=(x,z,r)=>CLEARINGS.push({x,z,r});
 const down=(x,z)=>{const gx=H(x+2,z)-H(x-2,z),gz=H(x,z+2)-H(x,z-2),l=Math.hypot(gx,gz)||1;return[-gx/l,-gz/l]};
-function cave(cx,cz,R){const p=spot(cx,cz,R,(x,z,h)=>{const[dx,dz]=down(x,z),sl=slope(x,z),fx=x+dx*7,fz=z+dz*7;return h>12&&h<55&&sl>.28&&sl<.6&&slope(fx,fz)<.35&&H(fx,fz)<h-1&&far(fx,fz,10)?sl:false});
- if(!p)return null;const[dx,dz]=down(p.x,p.z);POIS.push({t:'cave',x:p.x,z:p.z,dx,dz});clearing(p.x+dx*7,p.z+dz*7,6);return{x:p.x+dx*7,z:p.z+dz*7}}
+function cave(cx,cz,R,variant){for(const[a,b]of[[.28,.6],[.2,.7],[.12,.8]]){const p=spot(cx,cz,R,(x,z,h)=>{const[dx,dz]=down(x,z),sl=slope(x,z),fx=x+dx*7,fz=z+dz*7;return h>8&&h<55&&sl>a&&sl<b&&slope(fx,fz)<.38&&H(fx,fz)<h-.8&&far(fx,fz,10)&&far(x,z,8)?sl-h*.01:false});
+ if(p){const[dx,dz]=down(p.x,p.z);POIS.push({t:'cave',variant,x:p.x,z:p.z,dx,dz});SITES.push({n:'Grotte',x:p.x,z:p.z,r:6,l:0,hidden:true,y:H(p.x,p.z)}); // plateforme d'accès aplanie, invisible sur la carte
+  clearing(p.x+dx*7,p.z+dz*7,6);return{x:p.x+dx*7,z:p.z+dz*7}}}return null}
 // Phase 1 : choix des lieux (avant le réseau, qui les relie)
 export function planPOIs1(){
  let p=find(t=>spot(45,-100,45,(x,z,h)=>h>3&&h<16&&far(x,z,25)&&flat(x,z,12)<t?-flat(x,z,12):false));
  if(p){POIS.push({t:'glade',x:p.x,z:p.z});clearing(p.x,p.z,13);nodes.glade={x:p.x,z:p.z,r:13}}
  p=find(t=>spot(130,70,45,(x,z,h)=>h>12&&h<32&&flat(x,z,5)<t&&far(x,z,12)?h:false));
  if(p){POIS.push({t:'view',x:p.x,z:p.z});clearing(p.x,p.z,6);nodes.view={x:p.x,z:p.z,r:9}}
- let c=cave(150,-20,45);if(c)nodes.caveA=c;c=cave(-165,25,45);if(c)nodes.caveB=c;
+ for(const[k,cx,cz,v]of[['caveA',225,-20,'deep'],['caveB',-215,30,'magic'],['caveC',160,-205,'natural'],['caveD',60,215,'ancient'],['caveE',-190,170,'natural']]){const c=cave(cx,cz,55,v);if(c)nodes[k]=c}
  p=find(t=>spot(-115,-20,40,(x,z,h)=>h>3&&h<18&&far(x,z,20)&&flat(x,z,8)<t?-flat(x,z,8):false));
  if(p){POIS.push({t:'vale',x:p.x,z:p.z});clearing(p.x,p.z,9);nodes.vale={x:p.x,z:p.z,r:10}}
  p=find(t=>spot(115,-35,30,(x,z,h)=>h>3&&h<14&&far(x,z,18)&&flat(x,z,4)<t?-flat(x,z,4):false));
@@ -48,9 +49,6 @@ export function buildPOIs(scene){const B=new Map();
    scat(34,10.5,x,z,(px,pz)=>add(M.glowPlant,px,pz,{s:.8+rnd()*.7,mat:GLOW}));scat(50,10,x,z,(px,pz)=>add(M.flowers[2+(rnd()<.5?1:0)],px,pz,{s:.8+rnd()*.5}));
    ring(10,6.8,x,z,(px,pz)=>add(M.mushGlow,px,pz,{s:.9+rnd()*.5,mat:GLOW}))}
   else if(p.t==='view'){add(M.slab,x,z,{s:2.4});ring(4,3.8,x,z,(px,pz)=>add(M.boulder,px,pz,{s:1+rnd()*.8,sink:.25}));add(M.pebble,x+1.4,z+.6,{s:3});add(M.pebble,x-1.2,z-.9,{s:2.4});add(M.pineYoung,x+4,z-3,{s:1});add(M.pineYoung,x-4.5,z+2,{s:.8})}
-  else if(p.t==='cave'){const{dx,dz}=p,px=-dz,pz=dx;add(MOUTH,x+dx*.3,z+dz*.3,{s:1.8,ry:Math.atan2(dx,dz),mat:GLOW,sink:.2});
-   for(const s of[-1,1])add(M.boulder,x+px*s*2.9+dx*.6,z+pz*s*2.9+dz*.6,{s:1.6+rnd()*.4,sink:.25});
-   add(M.slab,x,z,{s:1.4,y:H(x,z)+2.2,ry:Math.atan2(dx,dz)});add(M.spire,x-dx*2.6+px*1.6,z-dz*2.6+pz*1.6,{s:1.4});add(M.spire,x-dx*2.6-px*1.6,z-dz*2.6-pz*1.6,{s:1.1})}
   else if(p.t==='vale'){add(M.spire,x,z,{s:1.5});add(M.slab,x+2.2,z+1,{s:1.2});scat(22,8,x,z,(px,pz)=>add(M.glowPlant,px,pz,{s:.8+rnd()*.7,mat:GLOW}));
    scat(10,7,x,z,(px,pz)=>add(M.mushGlow,px,pz,{s:.9+rnd()*.5,mat:GLOW}));scat(30,8,x,z,(px,pz)=>add(M.flowers[3],px,pz,{s:.8+rnd()*.5}));
    const h=near(p),gap=Math.atan2(h.z-z,h.x-x);ring(16,11.3,x,z,(px,pz,a)=>{if(Math.abs(Math.atan2(Math.sin(a-gap),Math.cos(a-gap)))>.3)add(M.bush,px,pz,{s:1.5+rnd()*.7})})}
