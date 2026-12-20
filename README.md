@@ -18,6 +18,7 @@ Voir `docs/DEPLOIEMENT.md`.
 - `scripts/buildings/` : Mission 4 — kit d’architecture (kit.js) et implantation village, camps, ruines, château, avant-poste, sanctuaire, monolithe (structures.js ; `COLLIDERS` = boîtes de collision simples)
 - `scripts/teleportation/` : Mission 5 — installations de téléportation (registre `TELEPORTERS`)
 - `scripts/events/` : Mission 5 — gestionnaire d’événements saisonniers et emplacements (E = afficher les emplacements, `?event=christmas`)
+- `scripts/atmosphere/` : Mission 7 — ambiance (réglages dans settings.js, voir `docs/MISSION_07.md`)
 - `scripts/tools/` : Mission 6 — audit géométrique (audit.js)
 - `scripts/ui/` : menu discret (hud.js), plein écran et paysage (screen.js)
 - `styles/main.css` : apparence de l’interface
