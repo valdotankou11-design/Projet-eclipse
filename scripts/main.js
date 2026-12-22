@@ -31,7 +31,8 @@ const {water,waterMat,waterTex,terrainMat}=buildTerrain(scene);buildLandmarks(sc
 // La végétation se construit juste après le premier affichage du terrain
 setTimeout(()=>{try{const trees=buildVegetation(scene);buildNature(scene,trees);buildPaths(scene);buildPOIs(scene);buildStructures(scene);buildSpecial(scene);atmo.finish({scene,LAYOUT,PLACES,TELEPORTERS,POIS});updateDetail(cam.position)}catch(e){console.error(e);throw e}},30);
 const atmo=createAtmosphere(scene,waterMat,R,terrainMat),marks=createMarkers(scene),view=new ViewerCamera(cam,cv);
-hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen,onShadows:()=>atmo.toggleShadows()});
+hud=initHud({onView:m=>view.setMode(m),onTime:()=>atmo.next(),onMarkers:()=>(marks.visible=!marks.visible),onFullscreen:toggleFullscreen,onShadows:()=>atmo.toggleShadows(),onWeather:n=>atmo.weather.set(n),onClock:()=>(atmo.clock.paused=!atmo.clock.paused)});
+setInterval(()=>hud.setLabels({time:atmo.clock.clock(),paused:atmo.clock.paused,weather:atmo.weather.target}),1000);hud.setLabels({time:atmo.clock.clock(),paused:atmo.clock.paused,weather:atmo.weather.target});
 if(!fullscreenSupported())hud.hideFullscreen();
 view.onMode=m=>hud.setView(m);hud.setView('tour',true);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
