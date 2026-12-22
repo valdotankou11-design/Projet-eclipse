@@ -12,6 +12,7 @@ import {planStructures,buildStructures,LAYOUT} from './buildings/structures.js';
 import {planSpecial,buildSpecial,PLACES,DOORS} from './buildings/specialPlaces.js';
 import {TELEPORTERS,animateTeleporters} from './teleportation/teleporters.js';
 import {EventManager} from './events/eventManager.js';
+import {initDebug} from './atmosphere/debug.js';
 import {createAtmosphere} from './world/atmosphere.js';
 import {createMarkers} from './world/markers.js';
 import {ViewerCamera} from './camera/viewerCamera.js';
@@ -19,7 +20,7 @@ import {initHud} from './ui/hud.js';
 import {enterFullscreen,toggleFullscreen,fullscreenSupported} from './ui/screen.js';
 let hud=null;
 // Le bouton d’entrée est branché en premier : il fonctionne même si la construction du monde échoue
-document.getElementById('enter').onclick=async()=>{await enterFullscreen();document.getElementById('intro').classList.add('gone');if(hud)hud.showHint()};
+document.getElementById('enter').onclick=async()=>{await enterFullscreen();try{atmo.audio.resume()}catch{}document.getElementById('intro').classList.add('gone');if(hud)hud.showHint()};
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -35,10 +36,12 @@ if(!fullscreenSupported())hud.hideFullscreen();
 view.onMode=m=>hud.setView(m);hud.setView('tour',true);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 ['resize','orientationchange','fullscreenchange'].forEach(e=>addEventListener(e,resize));resize();
-let t=0,f=0;R.setAnimationLoop(()=>{t+=.016;animateTeleporters(t);waterTex.offset.x+=.0004;waterTex.offset.y+=.00025;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;view.update();atmo.update(t,view.tg,cam,view.dist);R.render(scene,cam)});
+let t=0,f=0,lastNow=performance.now();R.setAnimationLoop(()=>{const nw=performance.now();t+=Math.min(.1,(nw-lastNow)/1000);lastNow=nw; // temps réel : le cycle jour/nuit ne dépend pas du nombre d'images par seconde
+ animateTeleporters(t);waterTex.offset.x+=.0004*atmo.waterSpeed;waterTex.offset.y+=.00025*atmo.waterSpeed;if(++f%8===0)updateDetail(cam.position);water.position.y=-.2+Math.sin(t*1.5)*.04;view.update();atmo.update(t,view.tg,cam,view.dist);R.render(scene,cam)});
 
 // Événements saisonniers : activables à la main, indépendamment de la date. Touche E : afficher les emplacements ; ?event=christmas : activer un événement.
 EventManager.init(scene);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')EventManager.toggleSlots()});
 const ev=new URLSearchParams(location.search).get('event');if(ev)EventManager.activate(ev);
-window.ECLIPSE={EventManager,PLACES,DOORS,TELEPORTERS}; // accès console pour les missions suivantes
+initDebug(atmo);
+window.ECLIPSE={EventManager,PLACES,DOORS,TELEPORTERS,env:atmo}; // accès console pour les missions suivantes
