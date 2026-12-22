@@ -24,7 +24,7 @@ l'éclipse n'existe plus que la nuit (couronne dorée) et disparaît de jour.
 Touches : **P** pause · **,** et **.** heure −1 / +1 · **G** météo suivante (Maj+G précédente) · **L** éclair · **N** son · **Q** qualité · **B** affichage de contrôle · **J** visite de test automatique.
 Adresse : `?time=18&weather=orage&speed=300&pause=1&quality=low&debug=1&test=1`
 Console : `ECLIPSE.env.weather.set('pluieForte',8)`, `ECLIPSE.env.clock.setHour(6.2)`, `ECLIPSE.env.clock.jumpTo(20)`.
-Bouton Ambiance du menu : période suivante (11 périodes).
+**Menu (téléphone)** : « Heure » saute à la période suivante (11 périodes), « Temps » fige ou relance le cycle, « Météo » ouvre la liste des 8 météos (choix direct).
 
 ## Configuration
 `ENV.time` (durée du jour : 1440 s = 24 min, heure de départ, pause) · `ENV.weather` (durée de transition, enchaînement automatique **désactivé** par défaut) ·
