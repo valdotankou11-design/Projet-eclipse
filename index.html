@@ -25,7 +25,19 @@
     <button class="item" data-view="ground" data-label="Au sol"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></svg>Au sol</button>
     <button class="item" data-view="free" data-label="Vue libre"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Vue libre</button>
     <p class="group">Monde</p>
-    <button class="item" data-act="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Ambiance<small id="timeLbl">Jour</small></button>
+    <button class="item" data-act="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Heure<small id="timeLbl">10:00</small></button>
+    <button class="item" data-act="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Temps<small id="clockLbl">Animé</small></button>
+    <button class="item" data-act="weather"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4 4 0 0 1 17 18z"/></svg>Météo<small id="weatherLbl">Dégagé</small></button>
+    <div id="weatherList" class="sub">
+      <button class="item sub-item" data-weather="clair" data-label="Dégagé"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>Dégagé</button>
+      <button class="item sub-item" data-weather="nuageux" data-label="Nuageux"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4 4 0 0 1 17 18z"/></svg>Nuageux</button>
+      <button class="item sub-item" data-weather="couvert" data-label="Couvert"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4 4 0 0 1 17 18z"/><path d="M5 21h14"/></svg>Couvert</button>
+      <button class="item sub-item" data-weather="pluieLegere" data-label="Pluie légère"><svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 4.5 4 4 0 0 1 17 14z"/><path d="M9 17v2M13 17v2"/></svg>Pluie légère</button>
+      <button class="item sub-item" data-weather="pluieForte" data-label="Pluie forte"><svg viewBox="0 0 24 24"><path d="M7 13a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 3.5 4 4 0 0 1 17 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg>Pluie forte</button>
+      <button class="item sub-item" data-weather="orage" data-label="Orage"><svg viewBox="0 0 24 24"><path d="M7 13a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 3.5 4 4 0 0 1 17 13z"/><path d="M12 13l-2 4h3l-2 4"/></svg>Orage</button>
+      <button class="item sub-item" data-weather="brouillard" data-label="Brouillard"><svg viewBox="0 0 24 24"><path d="M4 9h16M3 13h18M6 17h12"/></svg>Brouillard</button>
+      <button class="item sub-item" data-weather="neige" data-label="Neige"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>Neige</button>
+    </div>
     <button class="item on" data-act="markers"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Emplacements</button>
     <button class="item on" data-act="shadows"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v18"/></svg>Ombres</button>
     <button class="item" data-act="fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Plein écran</button>
