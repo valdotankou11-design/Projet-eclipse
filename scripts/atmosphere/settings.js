@@ -1,35 +1,63 @@
-// Paramètres d'ambiance PROJECT ECLIPSE : tout ce qu'on peut vouloir régler se trouve ici.
+// Réglages d'ambiance PROJECT ECLIPSE : tout ce qu'on peut vouloir ajuster se trouve ici (aucun réglage dans les autres modules).
 export const ENV={
- // Ambiances (aujourd'hui commutées à la main ; un futur cycle jour/nuit pourra les enchaîner)
- // top/hor : ciel haut/horizon · fog : brouillard · sun/si : soleil couleur/intensité · hc/gc/hi : lumière ambiante ciel/sol/intensité
- // sp : position du soleil · st : étoiles · fd : "nuit" (0 à 1) · cl : nuages · ei : éclat de l'éclipse
- presets:[
-  {n:'Jour',top:0x3f86d6,hor:0xd6e8ff,fog:0xc4dcee,sun:0xffe9c4,si:1.15,hi:.8,hc:0xcfe6ff,gc:0x6a7a46,sp:[200,260,120],st:0,fd:0,cl:.45,ei:.25},
-  {n:'Crépuscule',top:0x3a2f6e,hor:0xff9a62,fog:0xd9a38a,sun:0xff8a50,si:.95,hi:.55,hc:0xffc9a0,gc:0x6a4a3a,sp:[260,70,80],st:.4,fd:.3,cl:.55,ei:.6},
-  {n:'Nuit',top:0x070b2a,hor:0x2a3770,fog:0x1b2650,sun:0x8fa8ff,si:.3,hi:.42,hc:0x6f86d0,gc:0x20264a,sp:[-150,200,100],st:1,fd:1,cl:.35,ei:1}],
+ time:{start:10,dayLength:1440,paused:false,jump:2.5},     // heure de départ (0-24), secondes réelles pour 24 h de jeu, pause, durée des sauts de test
+ quality:{level:'auto',auto:true},                          // 'low' | 'medium' | 'high' | 'auto' (ajustement selon la fluidité)
  fog:{near:160,far:900},
- shadows:{on:true,range:[60,160],mapDesktop:2048,mapMobile:1024,bias:-.0004,normalBias:.5,nightOff:.55}, // une seule lumière projette des ombres, autour de la caméra
- mist:{amount:.5,top:14,height:26,dist:260},   // brume de vallée : sous top (m), épaisseur height, visible au-delà de dist
- sky:{cloudSpeed:.004,eclipseDir:[-.55,.32,-.77],eclipseSize:.085},
- wind:.9,            // balancement du feuillage (0 = aucun)
- zoneBlend:.07,      // vitesse de transition entre ambiances de zones
- pools:{day:.18,night:1},   // lueurs au sol des lanternes (intensité jour / nuit)
- particles:{on:true,range:130},
- weather:{state:'clair',fogMul:1,cloudMul:1},   // réservé : la météo viendra dans une mission future
- time:{mode:'manuel'}                           // réservé : cycle jour/nuit
-};
-// Ambiance par zone : couleur/intensité de brume (fog, fogW), de soleil (sun, sunW), de lumière ambiante (hemi, hemiW),
-// multiplicateurs de lumière (sunMul, hemiMul), de portée du brouillard (near, far) et de brume de vallée (mist)
+ shadows:{on:true,range:[60,160],bias:-.0004,normalBias:.5},
+ mist:{amount:.5,top:14,height:26,dist:260,dawn:.8},        // brume de vallée ; dawn = renfort de brume au petit matin
+ sky:{eclipseDir:[-.55,.32,-.77],eclipseSize:.085,eclipse:.9,sunSize:.05,moonSize:.042,cloudSpeed:.004},
+ wind:{max:1,gust:.25},
+ zoneBlend:.07,pools:{day:.18,night:1},particles:{on:true,range:130,scale:1},
+ weather:{start:'clair',transition:12,auto:false,autoEvery:[90,240],wetUp:.04,wetDown:.005,snowUp:.012,snowDown:.007}, // transition en secondes ; auto = enchaînement aléatoire (désactivé par défaut)
+ audio:{on:true,volume:.35},
+ precip:{radius:[40,110],height:48}};
+// Niveaux de qualité : nuages, étoiles, précipitations, ombres, particules
+export const QUALITY={
+ low:{layers:1,shade:0,milky:0,rain:1200,snow:900,splash:0,shadowMap:1024,particles:.5},
+ medium:{layers:2,shade:1,milky:0,rain:2200,snow:1700,splash:120,shadowMap:1024,particles:.8},
+ high:{layers:2,shade:1,milky:1,rain:3600,snow:2800,splash:240,shadowMap:2048,particles:1}};
+// Cycle de la journée : couleurs et lumière à chaque heure (interpolées en douceur). Lever du soleil à 6 h, coucher à 18 h.
+// top/hor : ciel haut/horizon · fog : brouillard · sun : lumière du soleil · si : intensité · hc/gc/hi : lumière ambiante ciel/sol/intensité · st : étoiles · cloud : couleur des nuages éclairés
+export const KEYS=[
+ {h:0,top:0x050818,hor:0x141c3c,fog:0x141a38,sun:0x8fa8ff,si:0,hc:0x4a5f9a,gc:0x141a30,hi:.34,st:1,cloud:0x3a4466},
+ {h:4.3,top:0x0a1030,hor:0x232d5a,fog:0x1d2548,sun:0x8fa8ff,si:0,hc:0x5062a0,gc:0x181e38,hi:.36,st:.95,cloud:0x45507a},
+ {h:5.45,top:0x2a3a78,hor:0xd88a7a,fog:0xa08a9e,sun:0xff9a6a,si:.12,hc:0x8a8cc8,gc:0x3a3a50,hi:.46,st:.4,cloud:0xe8a0a0},
+ {h:6,top:0x4a6ab0,hor:0xffb070,fog:0xe8b89a,sun:0xffa860,si:.55,hc:0xffd0a8,gc:0x6a5a40,hi:.6,st:.08,cloud:0xffc89a},
+ {h:6.8,top:0x4f86d0,hor:0xffd9a8,fog:0xe6cfb0,sun:0xffd090,si:.95,hc:0xffe4c8,gc:0x6a6a44,hi:.72,st:0,cloud:0xfff0dc},
+ {h:9,top:0x3f86d6,hor:0xcfe6ff,fog:0xc8dcee,sun:0xfff0d0,si:1.1,hc:0xd0e6ff,gc:0x6a7a46,hi:.8,st:0,cloud:0xffffff},
+ {h:12,top:0x3a80d8,hor:0xd6e8ff,fog:0xc4dcee,sun:0xfff6e0,si:1.2,hc:0xcfe6ff,gc:0x6a7a46,hi:.82,st:0,cloud:0xffffff},
+ {h:15.5,top:0x3f86d0,hor:0xd8e6f4,fog:0xd0dcea,sun:0xffecc8,si:1.1,hc:0xd4e4f8,gc:0x6a7a46,hi:.78,st:0,cloud:0xfffaf0},
+ {h:17.2,top:0x4a7cc0,hor:0xf4d6a8,fog:0xe6d0b0,sun:0xffc080,si:.9,hc:0xffe0bc,gc:0x6a5a40,hi:.7,st:0,cloud:0xffe6c4},
+ {h:18,top:0x4a4f98,hor:0xff8a50,fog:0xe0987a,sun:0xff7a40,si:.5,hc:0xffb890,gc:0x5a4436,hi:.55,st:.12,cloud:0xff9a6a},
+ {h:18.7,top:0x2c2a68,hor:0xd8607a,fog:0xa0708a,sun:0xff6a50,si:.1,hc:0x9a80b8,gc:0x3a3046,hi:.46,st:.5,cloud:0xd07a90},
+ {h:19.6,top:0x12163e,hor:0x4a4a80,fog:0x2e3560,sun:0x6f86d0,si:0,hc:0x6a7ab8,gc:0x20264a,hi:.4,st:.9,cloud:0x56608c},
+ {h:22,top:0x070b24,hor:0x1d2850,fog:0x18204a,sun:0x8fa8ff,si:0,hc:0x5062a0,gc:0x181e38,hi:.36,st:1,cloud:0x3e4870},
+ {h:24,top:0x050818,hor:0x141c3c,fog:0x141a38,sun:0x8fa8ff,si:0,hc:0x4a5f9a,gc:0x141a30,hi:.34,st:1,cloud:0x3a4466}];
+// 11 périodes de la journée (h : début ; j : heure utilisée quand on saute à cette période)
+export const PERIODS=[{h:3,n:'Fin de nuit',j:4},{h:5,n:'Aube',j:5.5},{h:6,n:'Lever du soleil',j:6.25},{h:7.2,n:'Matin',j:9},{h:11.5,n:'Midi',j:12},{h:13.5,n:'Après-midi',j:15},
+ {h:16.5,n:'Fin d’après-midi',j:17},{h:17.6,n:'Coucher du soleil',j:18},{h:18.5,n:'Crépuscule',j:18.8},{h:19.5,n:'Début de nuit',j:20.5},{h:21.5,n:'Nuit profonde',j:0}];
+// États météo. cover/dark : couverture et noirceur des nuages · grey : ciel grisé · sunMul/hemiMul : lumière directe/ambiante · fog : portée du brouillard (<1 = plus dense)
+// mist/mistTop : brume de vallée · rain/snow : précipitations · wind : vent (0 à 1) · wet : humidité visée · snowAcc : accumulation de neige visée · bolt : éclairs
+export const WEATHER={
+ clair:{label:'Dégagé',cover:.16,dark:0,grey:0,sunMul:1,hemiMul:1,fog:1,mist:1,mistTop:14,rain:0,snow:0,wind:.25,wet:0,snowAcc:0,bolt:0},
+ nuageux:{label:'Partiellement nuageux',cover:.5,dark:.05,grey:.1,sunMul:.92,hemiMul:1,fog:.95,mist:1.1,mistTop:14,rain:0,snow:0,wind:.4,wet:0,snowAcc:0,bolt:0},
+ couvert:{label:'Ciel couvert',cover:.92,dark:.35,grey:.55,sunMul:.3,hemiMul:1.06,fog:.8,mist:1.3,mistTop:16,rain:0,snow:0,wind:.5,wet:0,snowAcc:0,bolt:0},
+ pluieLegere:{label:'Pluie légère',cover:.94,dark:.45,grey:.65,sunMul:.25,hemiMul:.98,fog:.7,mist:1.5,mistTop:18,rain:.35,snow:0,wind:.45,wet:.6,snowAcc:0,bolt:0},
+ pluieForte:{label:'Pluie forte',cover:1,dark:.7,grey:.8,sunMul:.14,hemiMul:.9,fog:.5,mist:1.8,mistTop:20,rain:1,snow:0,wind:.75,wet:1,snowAcc:0,bolt:0},
+ orage:{label:'Orage',cover:1,dark:.95,grey:.85,sunMul:.07,hemiMul:.78,fog:.42,mist:2,mistTop:22,rain:1,snow:0,wind:1,wet:1,snowAcc:0,bolt:1},
+ brouillard:{label:'Brouillard',cover:.5,dark:.1,grey:.35,sunMul:.55,hemiMul:1.08,fog:.26,mist:3.2,mistTop:34,rain:0,snow:0,wind:.1,wet:.15,snowAcc:0,bolt:0},
+ neige:{label:'Neige',cover:.95,dark:.35,grey:.6,sunMul:.3,hemiMul:1.12,fog:.55,mist:1.6,mistTop:18,rain:0,snow:1,wind:.4,wet:0,snowAcc:1,bolt:0}};
+// Ambiance par zone : couleur de brouillard/soleil/ambiante, multiplicateurs de lumière, de portée de brouillard, de brume, de vent (windMul), de précipitations (precip) et abri (shelter : 1 = aucune météo)
 export const ZONE_STYLE={
  village:{fog:0xf4d9b0,fogW:.3,sun:0xffd7a0,sunW:.3,hemi:0xffe2bd,hemiW:.25,sunMul:1.06,hemiMul:1.08,near:1,far:1.15,mist:.5},
  camp:{fog:0xe8c9a0,fogW:.25,sun:0xffd0a0,sunW:.25,hemi:0xffdcb8,hemiW:.2,sunMul:1,hemiMul:1,near:.9,far:1,mist:.7},
- forest:{fog:0x9fc7b0,fogW:.4,sun:0xe8f0c0,sunW:.3,hemi:0xa8d4b8,hemiW:.35,sunMul:.82,hemiMul:.95,near:.7,far:.85,mist:1.1},
- mountain:{fog:0xbfd2ea,fogW:.45,sun:0xe8f0ff,sunW:.25,hemi:0xc8dcf5,hemiW:.3,sunMul:1,hemiMul:1,near:.8,far:.9,mist:1.3},
+ forest:{fog:0x9fc7b0,fogW:.4,sun:0xe8f0c0,sunW:.3,hemi:0xa8d4b8,hemiW:.35,sunMul:.82,hemiMul:.95,near:.7,far:.85,mist:1.1,windMul:.6,precip:.8},
+ mountain:{fog:0xbfd2ea,fogW:.45,sun:0xe8f0ff,sunW:.25,hemi:0xc8dcf5,hemiW:.3,sunMul:1,hemiMul:1,near:.8,far:.9,mist:1.3,windMul:1.5,precip:1.1},
  mystic:{fog:0xb8a0e0,fogW:.5,sun:0xd8c8ff,sunW:.4,hemi:0xb8a8f0,hemiW:.4,sunMul:.8,hemiMul:.95,near:.6,far:.7,mist:1.2},
- cave:{fog:0x30384a,fogW:.7,sun:0x8aa0c0,sunW:.5,hemi:0x6a7a98,hemiW:.6,sunMul:.45,hemiMul:.55,near:.35,far:.45,mist:.2},
- dungeon:{fog:0x4a4258,fogW:.55,sun:0xb09ac0,sunW:.4,hemi:0x8a7aa8,hemiW:.5,sunMul:.6,hemiMul:.7,near:.5,far:.6,mist:.8},
- sanctuary:{fog:0xdfe8ff,fogW:.45,sun:0xfff0d0,sunW:.4,hemi:0xe0ecff,hemiW:.5,sunMul:1.1,hemiMul:1.15,near:1,far:1.2,mist:.4},
+ cave:{fog:0x30384a,fogW:.7,sun:0x8aa0c0,sunW:.5,hemi:0x6a7a98,hemiW:.6,sunMul:.45,hemiMul:.55,near:.35,far:.45,mist:.2,windMul:0,precip:0,shelter:1},
+ dungeon:{fog:0x4a4258,fogW:.55,sun:0xb09ac0,sunW:.4,hemi:0x8a7aa8,hemiW:.5,sunMul:.6,hemiMul:.7,near:.5,far:.6,mist:.8,windMul:.3,precip:.4,shelter:.6},
+ sanctuary:{fog:0xdfe8ff,fogW:.45,sun:0xfff0d0,sunW:.4,hemi:0xe0ecff,hemiW:.5,sunMul:1.1,hemiMul:1.15,near:1,far:1.2,mist:.4,windMul:.8},
  events:{fog:0xf5d0e0,fogW:.3,sun:0xffe2c0,sunW:.3,hemi:0xffe0ec,hemiW:.3,sunMul:1.05,hemiMul:1.1,near:1,far:1.1,mist:.3},
  relay:{fog:0xe6d2b0,fogW:.25,sun:0xffd8a8,sunW:.25,hemi:0xffe4c4,hemiW:.2,sunMul:1,hemiMul:1.03,near:1,far:1.05,mist:.6},
- castle:{fog:0xb8c4dc,fogW:.35,sun:0xeef0ff,sunW:.25,hemi:0xc4d0ec,hemiW:.3,sunMul:1,hemiMul:.98,near:.85,far:1,mist:.8},
- view:{fog:0xd0e4ff,fogW:.2,sun:0xffffff,sunW:0,hemi:0xdceaff,hemiW:.2,sunMul:1.03,hemiMul:1.03,near:1.25,far:1.3,mist:.3}};
+ castle:{fog:0xb8c4dc,fogW:.35,sun:0xeef0ff,sunW:.25,hemi:0xc4d0ec,hemiW:.3,sunMul:1,hemiMul:.98,near:.85,far:1,mist:.8,windMul:1.2},
+ view:{fog:0xd0e4ff,fogW:.2,sun:0xffffff,sunW:0,hemi:0xdceaff,hemiW:.2,sunMul:1.03,hemiMul:1.03,near:1.25,far:1.3,mist:.3,windMul:1.3}};

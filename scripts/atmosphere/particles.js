@@ -19,4 +19,4 @@ export function createParticles(scene,specs){const list=specs.map(s=>{const geo=
    const m=s.when(night,bio),vis=ENV.particles.on&&m>.02&&(s.follow||Math.hypot(focus.x-ax,focus.z-az)<s.range);e.pts.visible=vis;if(!vis)continue;e.mat.opacity=Math.min(1,(s.op||.8)*m);
    for(let i=0;i<s.n;i++){const sd=e.seed[i],a=sd*6.283+t*(s.mode==='rise'?.15:.12)*(1+sd%.5),rr=s.r*(.25+.75*((sd*7.3)%1));
     const y=s.mode==='rise'?ay+((sd*3.1+t*(.05+(sd%.3)*.1))%1)*s.h:ay+((sd*5.7)%1)*s.h+Math.sin(t*.7+sd*9)*.6;e.pos[i*3]=ax+Math.cos(a)*rr;e.pos[i*3+1]=y;e.pos[i*3+2]=az+Math.sin(a)*rr}
-   e.geo.attributes.position.needsUpdate=true}}}}
+   e.geo.setDrawRange(0,Math.ceil(s.n*ENV.particles.scale));e.geo.attributes.position.needsUpdate=true}}}}
