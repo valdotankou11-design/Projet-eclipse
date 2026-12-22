@@ -14,6 +14,7 @@ svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .item:hover{background:rgba(255,255,255,.08)}
 .item.on{background:rgba(232,183,90,.16);color:var(--accent)}
 .item small{margin-left:auto;font-size:12px;opacity:.65}
+.sub{display:none;margin:0 0 4px}.sub.open{display:block}.sub-item{min-height:38px;padding-left:24px;font-size:13.5px}.sub-item svg{width:17px;height:17px}
 .toast,.hint{position:fixed;left:50%;margin:0;padding:8px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:4;white-space:nowrap}
 .toast{bottom:calc(24px + var(--sab));transform:translate(-50%,6px)}
 .hint{top:calc(18px + var(--sat));transform:translateX(-50%)}
