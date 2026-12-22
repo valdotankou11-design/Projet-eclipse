@@ -1,19 +1,31 @@
-# Mission 7 — ambiance visuelle et atmosphérique
+# Mission 7 (approfondie) — atmosphère, cycle jour/nuit, météo
 
-## Architecture (scripts/atmosphere/, un module par effet)
-| Fichier | Rôle |
+## Cause du « soleil noir »
+Le ciel de la première version ne dessinait **aucun disque solaire**. Le seul disque était l'**éclipse** (mélangée à 90 % avec une couleur quasi noire),
+fixe à 19° d'élévation et visible en plein jour. Corrigé à la source : vrai soleil lumineux dont la position pilote aussi la lumière directionnelle et les ombres ;
+l'éclipse n'existe plus que la nuit (couronne dorée) et disparaît de jour.
+
+## Architecture (scripts/atmosphere/)
+| Module | Responsabilité |
 |---|---|
-| `settings.js` | **Tous les réglages** : ambiances (jour/crépuscule/nuit), brouillard, ombres, brume, vent, lueurs, particules, style de chaque zone, réserve météo / cycle jour-nuit |
-| `sky.js` | Ciel fantastique : dégradé, halo, nuages doux, étoiles, **éclipse** (emblème du monde) |
-| `zones.js` | Ambiance par zone (village, forêt, montagne, grotte, donjon, sanctuaire, aire événementielle…) avec transitions progressives |
-| `shadows.js` | Ombres du soleil autour de la caméra (désactivées la nuit et soleil bas) |
-| `mist.js` | Brume de vallée + balancement du feuillage, greffés sur les matériaux existants |
-| `lightPools.js` | Lueurs au sol sous les sources de lumière logiques (1 objet 3D, 0 lumière dynamique) |
-| `particles.js` | Poussières, lucioles, braises, étincelles, brillances magiques (visibles près de la caméra seulement) |
-`scripts/world/atmosphere.js` orchestre le tout. Touche **O** (ou menu) : ombres ; bouton Ambiance : jour/crépuscule/nuit.
+| `settings.js` | **Tous les réglages** : durée du jour, heure de départ, heures clés (couleurs/lumières), 11 périodes, 8 météos, qualités, styles de zones, audio |
+| `timeOfDay.js` | Horloge continue, pause, vitesse, sauts doux, positions du soleil et de la lune |
+| `weather.js` | États météo, transitions (durée configurable), humidité et neige accumulées, vent et rafales, éclairs |
+| `sky.js` | Ciel : soleil (disque + halo), lune, étoiles, voie lactée, 2 couches de nuages éclairés, nuages bas, éclipse nocturne, éclair |
+| `precipitation.js` | Pluie (traînées), neige, éclaboussures, foudre — tout se calcule dans le shader |
+| `mist.js` | Brume de vallée, vent sur le feuillage, humidité, flaques, neige au sol |
+| `zones.js` | Ambiance, abri (grottes), vent et pluie par zone |
+| `shadows.js` | Ombres suivant la vraie position du soleil |
+| `audio.js` | Pluie, vent, tonnerre décalé selon la distance (sons générés, aucun fichier) |
+| `debug.js` | Outils de test |
+`scripts/world/atmosphere.js` orchestre ; rien d'autre ne contient de réglages.
 
-## Performances
-- Aucune lumière dynamique ajoutée ; une seule lumière projette des ombres (carte 2048 PC / 1024 tactile).
-- Arbres, buissons et rochers sont découpés en blocs de 200 m : le rendu et les ombres ignorent ce qui est hors champ.
-- Particules : environ 480 points, uniquement près de la caméra. Lueurs : 1 objet 3D.
-- Réglages d'économie : `ENV.shadows.on`, `ENV.particles.on`, `ENV.wind`, `ENV.mist.amount`.
+## Contrôles de test (pas d'interface joueur)
+Touches : **P** pause · **,** et **.** heure −1 / +1 · **G** météo suivante (Maj+G précédente) · **L** éclair · **N** son · **Q** qualité · **B** affichage de contrôle · **J** visite de test automatique.
+Adresse : `?time=18&weather=orage&speed=300&pause=1&quality=low&debug=1&test=1`
+Console : `ECLIPSE.env.weather.set('pluieForte',8)`, `ECLIPSE.env.clock.setHour(6.2)`, `ECLIPSE.env.clock.jumpTo(20)`.
+Bouton Ambiance du menu : période suivante (11 périodes).
+
+## Configuration
+`ENV.time` (durée du jour : 1440 s = 24 min, heure de départ, pause) · `ENV.weather` (durée de transition, enchaînement automatique **désactivé** par défaut) ·
+`WEATHER` (une ligne par météo) · `KEYS` (heures clés) · `QUALITY` (low / medium / high ; ajustement automatique si la fluidité chute sous 28 images/s).
