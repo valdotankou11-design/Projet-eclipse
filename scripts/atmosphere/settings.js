@@ -8,9 +8,19 @@ export const ENV={
  sky:{eclipseDir:[-.55,.32,-.77],eclipseSize:.085,eclipse:.9,sunSize:.05,moonSize:.042,cloudSpeed:.004},
  wind:{max:1,gust:.25},
  zoneBlend:.07,pools:{day:.18,night:1},particles:{on:true,range:130,scale:1},
- weather:{start:'clair',transition:12,auto:false,autoEvery:[90,240],wetUp:.04,wetDown:.005,snowUp:.012,snowDown:.007}, // transition en secondes ; auto = enchaînement aléatoire (désactivé par défaut)
+ sim:{speed:1},                                              // vitesse de simulation de l'environnement (sol, feu, repousse, météo automatique) — outil de test
+ temp:{day:6,night:-3,lapse:.03},                            // °C : variation jour/nuit et refroidissement par mètre d'altitude
+ weather:{start:'clair',mode:'manuel',transition:12,autoTransition:.4, // mode : 'manuel' | 'auto' | 'neutre' ; durées de transition en secondes (auto : en heures de jeu)
+  // part de temps visée pour chaque météo (somme = 1) et durée d'un épisode en heures de jeu [min,max]
+  weights:{clair:.55,nuageux:.18,couvert:.10,bruine:.03,pluieLegere:.035,pluie:.025,pluieForte:.02,torrentielle:.01,brouillard:.03,neige:.01,orage:.01},
+  duration:{clair:[5,11],nuageux:[2,5],couvert:[1.5,4],bruine:[1,3],pluieLegere:[1,3],pluie:[1,2.5],pluieForte:[.7,2],torrentielle:[.5,1.2],brouillard:[1,3],neige:[3,8],orage:[.5,1.2]},
+  bias:{clair:1.18,nuageux:.63,couvert:.51,bruine:1.5,pluieLegere:1.03,pluie:1.53,pluieForte:.7,torrentielle:2.5,brouillard:3.83,neige:3.15,orage:11.52},                                                    // ajustements fins de la probabilité de choisir chaque météo (calés par simulation)
+  stormGap:18},                                              // heures de jeu minimum entre deux orages
+ ground:{N:128,perFrame:1024,rainWet:.07,rainMud:.035,rainPud:.045,dry:.0035,drySun:.010,seep:.0012,snowAcc:.012,meltT:.0004,meltSun:.0025,meltRain:.006,leaf:.1},
+ fire:{burn:45,burnt:90,collapse:60,clear:40,regenDelay:900,grow:480,radius:9,spread:.004,max:5,ignite:.65,scarDecay:60}, // durées en secondes de simulation ; max = arbres brûlés par incident de foudre
+ persist:{on:true,key:'eclipse.env.v1',every:15},
  audio:{on:true,volume:.35},
- precip:{radius:[40,110],height:48}};
+ precip:{near:[34,70],mid:[110,210],far:[160,430],height:[40,70,230],share:[.22,.33,.45],pix:[0,5,12]}}; // trois couches autour du point regardé : rayons (m), hauteurs, part des gouttes, longueur minimale à l'écran (px)
 // Niveaux de qualité : nuages, étoiles, précipitations, ombres, particules
 export const QUALITY={
  low:{layers:1,shade:0,milky:0,rain:1200,snow:900,splash:0,shadowMap:1024,particles:.5},
@@ -39,14 +49,17 @@ export const PERIODS=[{h:3,n:'Fin de nuit',j:4},{h:5,n:'Aube',j:5.5},{h:6,n:'Lev
 // États météo. cover/dark : couverture et noirceur des nuages · grey : ciel grisé · sunMul/hemiMul : lumière directe/ambiante · fog : portée du brouillard (<1 = plus dense)
 // mist/mistTop : brume de vallée · rain/snow : précipitations · wind : vent (0 à 1) · wet : humidité visée · snowAcc : accumulation de neige visée · bolt : éclairs
 export const WEATHER={
- clair:{label:'Dégagé',cover:.16,dark:0,grey:0,sunMul:1,hemiMul:1,fog:1,mist:1,mistTop:14,rain:0,snow:0,wind:.25,wet:0,snowAcc:0,bolt:0},
- nuageux:{label:'Partiellement nuageux',cover:.5,dark:.05,grey:.1,sunMul:.92,hemiMul:1,fog:.95,mist:1.1,mistTop:14,rain:0,snow:0,wind:.4,wet:0,snowAcc:0,bolt:0},
- couvert:{label:'Ciel couvert',cover:.92,dark:.35,grey:.55,sunMul:.3,hemiMul:1.06,fog:.8,mist:1.3,mistTop:16,rain:0,snow:0,wind:.5,wet:0,snowAcc:0,bolt:0},
- pluieLegere:{label:'Pluie légère',cover:.94,dark:.45,grey:.65,sunMul:.25,hemiMul:.98,fog:.7,mist:1.5,mistTop:18,rain:.35,snow:0,wind:.45,wet:.6,snowAcc:0,bolt:0},
- pluieForte:{label:'Pluie forte',cover:1,dark:.7,grey:.8,sunMul:.14,hemiMul:.9,fog:.5,mist:1.8,mistTop:20,rain:1,snow:0,wind:.75,wet:1,snowAcc:0,bolt:0},
- orage:{label:'Orage',cover:1,dark:.95,grey:.85,sunMul:.07,hemiMul:.78,fog:.42,mist:2,mistTop:22,rain:1,snow:0,wind:1,wet:1,snowAcc:0,bolt:1},
- brouillard:{label:'Brouillard',cover:.5,dark:.1,grey:.35,sunMul:.55,hemiMul:1.08,fog:.26,mist:3.2,mistTop:34,rain:0,snow:0,wind:.1,wet:.15,snowAcc:0,bolt:0},
- neige:{label:'Neige',cover:.95,dark:.35,grey:.6,sunMul:.3,hemiMul:1.12,fog:.55,mist:1.6,mistTop:18,rain:0,snow:1,wind:.4,wet:0,snowAcc:1,bolt:0}};
+ clair:{label:'Dégagé',cover:.16,dark:0,grey:0,sunMul:1,hemiMul:1,fog:1,mist:1,mistTop:14,rain:0,snow:0,wind:.25,wet:0,snowAcc:0,bolt:0,temp:15},
+ nuageux:{label:'Partiellement nuageux',cover:.5,dark:.05,grey:.1,sunMul:.92,hemiMul:1,fog:.95,mist:1.1,mistTop:14,rain:0,snow:0,wind:.4,wet:0,snowAcc:0,bolt:0,temp:13},
+ couvert:{label:'Ciel couvert',cover:.92,dark:.35,grey:.55,sunMul:.3,hemiMul:1.06,fog:.8,mist:1.3,mistTop:16,rain:0,snow:0,wind:.5,wet:0,snowAcc:0,bolt:0,temp:10},
+ bruine:{label:'Bruine',cover:.9,dark:.3,grey:.5,sunMul:.33,hemiMul:1.03,fog:.82,mist:1.3,mistTop:16,rain:.15,snow:0,wind:.3,wet:.35,snowAcc:0,bolt:0,temp:9},
+ pluieLegere:{label:'Pluie légère',cover:.94,dark:.45,grey:.65,sunMul:.25,hemiMul:.98,fog:.7,mist:1.5,mistTop:18,rain:.35,snow:0,wind:.45,wet:.6,snowAcc:0,bolt:0,temp:8},
+ pluie:{label:'Pluie',cover:.97,dark:.58,grey:.72,sunMul:.2,hemiMul:.95,fog:.6,mist:1.65,mistTop:19,rain:.6,snow:0,wind:.6,wet:.85,snowAcc:0,bolt:0,temp:7},
+ pluieForte:{label:'Pluie forte',cover:1,dark:.72,grey:.8,sunMul:.14,hemiMul:.9,fog:.5,mist:1.8,mistTop:20,rain:.85,snow:0,wind:.75,wet:1,snowAcc:0,bolt:0,temp:7},
+ torrentielle:{label:'Pluie torrentielle',cover:1,dark:.85,grey:.88,sunMul:.09,hemiMul:.84,fog:.4,mist:2.2,mistTop:24,rain:1.1,snow:0,wind:.9,wet:1,snowAcc:0,bolt:0,temp:6},
+ orage:{label:'Orage',cover:1,dark:.95,grey:.85,sunMul:.07,hemiMul:.78,fog:.42,mist:2,mistTop:22,rain:1,snow:0,wind:1,wet:1,snowAcc:0,bolt:1,temp:8},
+ brouillard:{label:'Brouillard',cover:.5,dark:.1,grey:.35,sunMul:.55,hemiMul:1.08,fog:.26,mist:3.2,mistTop:34,rain:0,snow:0,wind:.1,wet:.15,snowAcc:0,bolt:0,temp:5},
+ neige:{label:'Neige',cover:.95,dark:.35,grey:.6,sunMul:.3,hemiMul:1.12,fog:.55,mist:1.6,mistTop:18,rain:0,snow:1,wind:.4,wet:0,snowAcc:1,bolt:0,temp:-9}};
 // Ambiance par zone : couleur de brouillard/soleil/ambiante, multiplicateurs de lumière, de portée de brouillard, de brume, de vent (windMul), de précipitations (precip) et abri (shelter : 1 = aucune météo)
 export const ZONE_STYLE={
  village:{fog:0xf4d9b0,fogW:.3,sun:0xffd7a0,sunW:.3,hemi:0xffe2bd,hemiW:.25,sunMul:1.06,hemiMul:1.08,near:1,far:1.15,mist:.5},
