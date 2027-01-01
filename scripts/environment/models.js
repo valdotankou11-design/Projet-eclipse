@@ -46,3 +46,7 @@ export const MODELS={
  stump:m(P(cyl(.45,.62,.7,7),0x6a4a30,[0,.35,0]),P(ico(.4),MOSS,[.2,.7,0],[1.3,.3,.9])),
  mushRed:mush(0xc8553d,0xe8dcc4),mushBrown:mush(0xa07a52,0xe8dcc4),mushGlow:mush(0x66e0ff,0xcfe9f2)};
 export {P,m,G,cyl,ico,cone};
+
+// États des arbres après la foudre : tronc carbonisé, souche et cendres
+MODELS.burnt=m(P(cyl(.2,.42,3.4,6),0x16120f,[0,1.7,0],[1,1,1],G,0x2a211b),P(cyl(.06,.14,1.4,4),0x1a1410,[.35,3.2,0],[1,1,1],[0,0,.9]),P(cyl(.05,.12,1.1,4),0x1a1410,[-.3,2.7,.1],[1,1,1],[.2,0,-1]),P(cone(.2,.9,5),0x2a211b,[0,3.8,0],[1,1,1],[.25,0,.15]),P(cyl(1.4,1.4,.03,12),0x3a3633,[0,.02,0]));
+MODELS.charStump=m(P(cyl(.32,.5,.55,7),0x1b1511,[0,.27,0],[1,1,1],G,0x2c231c),P(cyl(1.7,1.7,.03,12),0x4a4541,[0,.02,0]),P(ico(.4,0),0x2a2622,[0,.05,0],[1.8,.2,1.8]));

@@ -17,7 +17,7 @@ export function buildVegetation(scene){
   if(rnd()>s.forest*.95+s.plain*.05+s.wet*.3+s.my*.3+s.alt*.12)return 0;
   const key=Math.floor(x/4)+','+Math.floor(z/4);if(occ.has(key))return 0;occ.add(key);
   const v=species(s);if(v==='ancient')nAnc++;if(v==='magical')nMag++;const[a,b]=SC[v];return{v,s:a+rnd()*(b-a)}});
- for(const v in SC)spawn(scene,M[v],trees.filter(t=>t.v===v),{chunk:200}); // blocs : le rendu et les ombres ignorent ce qui est hors champ
+ for(const v in SC)spawn(scene,M[v],trees.filter(t=>t.v===v),{chunk:200,reg:(t,im,i)=>{t.im=im;t.i=i}}); // reg : chaque arbre retient son instance (le feu doit pouvoir la masquer) // blocs : le rendu et les ombres ignorent ce qui est hors champ
  const orbs=[];trees.filter(t=>t.v==='magical').forEach(t=>{for(let i=0;i<5;i++){const a=rnd()*6.283,d=(1+rnd()*1.8)*t.s;orbs.push({x:t.x+Math.cos(a)*d,z:t.z+Math.sin(a)*d,y:t.y+(3.2+rnd()*3)*t.s,s:t.s,c:rnd(),r:rnd()})}});
  spawn(scene,M.orb,orbs,{mat:GLOW});
  // Buissons : lisières, sous-bois, bords de chemin ; arbustes secs en altitude.

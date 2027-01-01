@@ -21,10 +21,10 @@ export function place(n,tries,rad,test,gen){const out=[],K=(SIZE/450)**2;if(!gen
 export const MAT=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),GLOW=new THREE.MeshBasicMaterial({vertexColors:true});
 const DETAIL=[],D=new THREE.Object3D(),C=new THREE.Color();
 // Crée des InstancedMesh (1 appel de rendu par variante/bloc). chunk+range : bloc visible seulement près de la caméra.
-export function spawn(scene,geo,items,o={}){const{mat=MAT,chunk=0,range=0,fn}=o,groups=new Map();
+export function spawn(scene,geo,items,o={}){const{mat=MAT,chunk=0,range=0,fn,reg}=o,groups=new Map();
  for(const t of items){const k=chunk?Math.floor(t.x/chunk)+','+Math.floor(t.z/chunk):'a';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
  for(const g of groups.values()){const im=new THREE.InstancedMesh(geo,mat,g.length);
-  g.forEach((t,i)=>{D.position.set(t.x,t.y,t.z);D.scale.setScalar(t.s);D.rotation.set(0,t.c*6.283,0);if(fn)fn(t,D);D.updateMatrix();im.setMatrixAt(i,D.matrix);
+  g.forEach((t,i)=>{D.position.set(t.x,t.y,t.z);D.scale.setScalar(t.s);D.rotation.set(0,t.c*6.283,0);if(fn)fn(t,D);D.updateMatrix();im.setMatrixAt(i,D.matrix);if(reg)reg(t,im,i);
    const v=.86+t.r*.26;im.setColorAt(i,C.setRGB(v,v,v*(.96+t.c*.08)))});
   im.castShadow=!range&&mat===MAT;im.receiveShadow=true;scene.add(im);if(range){let cx=0,cz=0;g.forEach(t=>{cx+=t.x;cz+=t.z});DETAIL.push({im,x:cx/g.length,z:cz/g.length,r:range+chunk*.75})}}}
 export function updateDetail(p){for(const d of DETAIL)d.im.visible=Math.hypot(p.x-d.x,p.z-d.z)<d.r}
