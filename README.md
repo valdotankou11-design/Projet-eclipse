@@ -31,5 +31,6 @@ V : menu · 1 à 4 : points de vue · T : ambiance · M : emplacements · F : pl
 
 Mission 5 : `scripts/buildings/specialPlaces.js` (aire événementielle, donjons, relais, sanctuaire, observatoire ; registres `PLACES` et `DOORS`).
 
+Mission 8 : météo avancée, sol, neige, foudre et feu (docs/MISSION_08.md).
 Mission 7 : atmosphère, cycle jour/nuit et météo (docs/MISSION_07.md ; touches de test P , . G L N Q B J).
 Mission 6 : monde 640 m (voir `docs/MISSION_06.md`), grottes et tunnels (`scripts/buildings/caves.js`).
