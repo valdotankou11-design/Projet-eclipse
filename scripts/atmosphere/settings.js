@@ -20,7 +20,7 @@ export const ENV={
  fire:{burn:45,burnt:90,collapse:60,clear:40,regenDelay:900,grow:480,radius:9,spread:.004,max:5,ignite:.65,scarDecay:60}, // durées en secondes de simulation ; max = arbres brûlés par incident de foudre
  persist:{on:true,key:'eclipse.env.v1',every:15},
  audio:{on:true,volume:.35},
- precip:{near:[34,70],mid:[110,210],far:[160,430],height:[40,70,230],share:[.22,.33,.45],pix:[0,5,12]}}; // trois couches autour du point regardé : rayons (m), hauteurs, part des gouttes, longueur minimale à l'écran (px)
+ precip:{near:[34,70],mid:[110,210],far:[300,430],height:[40,70,230],share:[.22,.33,.45],pix:[0,5,12]}}; // trois couches autour du point regardé : rayons (m), hauteurs, part des gouttes, longueur minimale à l'écran (px)
 // Niveaux de qualité : nuages, étoiles, précipitations, ombres, particules
 export const QUALITY={
  low:{layers:1,shade:0,milky:0,rain:1200,snow:900,splash:0,shadowMap:1024,particles:.5},
