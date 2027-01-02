@@ -18,21 +18,13 @@ void main(){float tile=2.*uR;vec2 xz=aR.xz*tile;xz=uCenter.xz-uR+mod(xz-uCenter.
  vA=(1.-smoothstep(.7,1.,length(xz-uCenter.xz)/uR))*smoothstep(0.,.05,fall)*smoothstep(1.5,6.,dist);}`;
 const SF=`varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=1.-smoothstep(.12,.5,d);gl_FragColor=vec4(.96,.98,1.,a*vA*.95);}`;
 
-const VV=`void main(){gl_Position=vec4(position.xy,0.,1.);}`;
-const VF=`uniform float uS,uSlant,uAmt,uA;uniform vec3 uPh,uCol;
-float hh(float n){return fract(sin(n*12.9898)*43758.5453);}
-float lay(vec2 fc,float cell,float period,float ph,float dens,float seed){vec2 p=fc;p.x+=p.y*uSlant;float c=floor(p.x/cell);if(hh(c*1.31+seed)>dens)return 0.;
- float dx=(fract(p.x/cell)-.5)*cell;float lx=1.-smoothstep(.45*uS,1.5*uS,abs(dx));float f=fract(p.y/period+ph+hh(c*2.7+seed)*40.);float la=f<.3?1.-f/.3:0.;return lx*la;}
-void main(){vec2 fc=gl_FragCoord.xy;float d=clamp(uAmt,0.,1.);
- float a=lay(fc,46.*uS,420.*uS,uPh.x,d*.55,1.)+.8*lay(fc,30.*uS,260.*uS,uPh.y,d*.75,7.)+.6*lay(fc,20.*uS,160.*uS,uPh.z,d*.95,13.);
- gl_FragColor=vec4(uCol,clamp(a,0.,1.)*uA);}`;
 function attrs(n,per){const g=new THREE.BufferGeometry(),a=new Float32Array(n*per*4),p=new Float32Array(n*per*3);
  for(let i=0;i<n;i++){const x=Math.random(),y=Math.random(),z=Math.random(),w=Math.random();for(let k=0;k<per;k++){const j=(i*per+k)*4;a[j]=x;a[j+1]=y;a[j+2]=z;a[j+3]=per===2?k:w}}
  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aR',new THREE.BufferAttribute(a,4));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e9);return g}
 export function createPrecip(scene,renderer){const P=ENV.precip,HQ=QUALITY.high,layers=[];
  const shared={uCenter:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},uTime:{value:0},uWind:{value:new THREE.Vector2()},uScale:{value:600}};
- for(let L=0;L<3;L++){const rainU={...shared,uR:{value:P.near[1]},uH:{value:P.height[L]},uBase:{value:0},uSpeed:{value:30},uLen:{value:1.7},uPix:{value:P.pix[L]},uCol:{value:new THREE.Color(.72,.8,.9)},uA:{value:.4}},
-   snowU={...shared,uR:{value:P.near[1]},uH:{value:P.height[L]},uBase:{value:0},uSize:{value:[.1,.2,.55][L]},uMin:{value:[2.4,2.6,3.2][L]},uMax:{value:[8,7,6][L]}};
+ for(let L=0;L<3;L++){const rainU={...shared,uCenter:{value:new THREE.Vector3()},uR:{value:P.near[1]},uH:{value:P.height[L]},uBase:{value:0},uSpeed:{value:30},uLen:{value:1.7},uPix:{value:P.pix[L]},uCol:{value:new THREE.Color(.72,.8,.9)},uA:{value:.4}},
+   snowU={...shared,uCenter:{value:new THREE.Vector3()},uR:{value:P.near[1]},uH:{value:P.height[L]},uBase:{value:0},uSize:{value:[.1,.2,.55][L]},uMin:{value:[2.4,2.6,3.2][L]},uMax:{value:[8,7,6][L]}};
   const rain=new THREE.LineSegments(attrs(Math.ceil(HQ.rain*P.share[L]),2),new THREE.ShaderMaterial({vertexShader:RV,fragmentShader:RF,uniforms:rainU,transparent:true,depthWrite:false,fog:false})),
    snow=new THREE.Points(attrs(Math.ceil(HQ.snow*P.share[L]),1),new THREE.ShaderMaterial({vertexShader:SV,fragmentShader:SF,uniforms:snowU,transparent:true,depthWrite:false,fog:false}));
   rain.frustumCulled=snow.frustumCulled=false;rain.visible=snow.visible=false;scene.add(rain,snow);layers.push({rain,snow,rainU,snowU})}
@@ -44,24 +36,22 @@ export function createPrecip(scene,renderer){const P=ENV.precip,HQ=QUALITY.high,
   for(let i=1;i<=N;i++){const t=i/N,p=[bx+(Math.random()-.5)*26*(1-t),gy+280*(1-t),bz+(Math.random()-.5)*26*(1-t)];seg(prev,p);if(i>5&&i<18&&Math.random()<.18)branch.push(p);prev=p}
   for(const b of branch){let q=b;for(let k=0;k<4;k++){const r=[q[0]+(Math.random()-.5)*30,q[1]-14-Math.random()*10,q[2]+(Math.random()-.5)*30];seg(q,r);q=r}}
   for(let i=n;i<NB;i++)bp.set([0,-9999,0,0,-9999,0],i*6);bg.attributes.position.needsUpdate=true}
- const veilU={uS:{value:1},uSlant:{value:.1},uAmt:{value:0},uA:{value:.5},uPh:{value:new THREE.Vector3()},uCol:{value:new THREE.Color(.8,.86,.95)}},WHITE=new THREE.Color(1,1,1),
-  veil=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({vertexShader:VV,fragmentShader:VF,uniforms:veilU,transparent:true,depthTest:false,depthWrite:false,fog:false}));
- veil.frustumCulled=false;veil.renderOrder=999;veil.visible=false;scene.add(veil);
  let lastBolt=null,cnt={rain:0,snow:0},coverage={rain:0,snow:0};
  return{update(o){const Q=QUALITY[o.q],gy=H(o.focus.x,o.focus.z),scale=renderer.domElement.height/(2*Math.tan(o.fov*Math.PI/360)),i1=Math.min(1,o.rain/1.1),dist=o.dist;
-   const radii=[Math.min(P.near[1],Math.max(P.near[0],dist*.18)),Math.min(P.mid[1],Math.max(P.mid[0],dist*.55)),Math.min(P.far[1],Math.max(P.far[0],dist*1.1))];
+   const radii=[P.near[1],P.mid[1],P.far[1]];
+   // direction horizontale du regard : les couches moyenne et lointaine sont décalées vers l'avant pour couvrir tout ce que la caméra voit
+   let fx=o.focus.x-o.cam.x,fz=o.focus.z-o.cam.z;const fl=Math.hypot(fx,fz);if(fl>.5){fx/=fl;fz/=fl}else{fx=0;fz=-1}
+   // centres ancrés sur la caméra et décalés vers l'avant : la pluie couvre du premier plan jusqu'à l'horizon, et le personnage reste dans la couche moyenne
+   const cg=H(o.cam.x,o.cam.z),low=Math.min(gy,cg),off=[Math.min(fl*.6,45),Math.min(Math.max(fl*.5,40),130),300];
    let tr=0,ts=0;coverage.rain=coverage.snow=0;
-   layers.forEach((l,L)=>{const R=radii[L],base=gy-(L===2?25:8);
-    for(const U of[l.rainU,l.snowU]){U.uCenter.value.set(o.focus.x,gy,o.focus.z);U.uCam.value.copy(o.cam);U.uTime.value=o.t;U.uR.value=R;U.uBase.value=base;U.uWind.value.set(o.wind*o.dx*4,o.wind*o.dz*4);U.uScale.value=scale}
+   layers.forEach((l,L)=>{const R=radii[L],base=L===0?low-8:L===1?Math.max(P.floor,low-50):P.floor,top=L===0?Math.min(base+120,Math.max(base+P.height[0],o.cam.y+12)):L===1?Math.min(base+260,Math.max(base+P.height[1],o.cam.y+12)):base+P.height[2],cx=o.cam.x+fx*off[L],cz=o.cam.z+fz*off[L];
+    for(const U of[l.rainU,l.snowU]){U.uCenter.value.set(cx,gy,cz);U.uH.value=Math.ceil((top-base)/40)*40;U.uCam.value.copy(o.cam);U.uTime.value=o.t;U.uR.value=R;U.uBase.value=base;U.uWind.value.set(o.wind*o.dx*4,o.wind*o.dz*4);U.uScale.value=scale}
     const nr=Math.floor(Q.rain*P.share[L]*i1),ns=Math.floor(Q.snow*P.share[L]*Math.min(1,o.snow));
     l.rain.visible=nr>6;l.rain.geometry.setDrawRange(0,nr*2);l.rainU.uCol.value.copy(o.color);l.rainU.uSpeed.value=20+16*o.rain;l.rainU.uLen.value=(.7+1.5*o.rain)*(L===0?1:1.2);l.rainU.uA.value=[.2+.32*o.rain,.14+.2*o.rain,.1+.14*o.rain][L];
     l.snow.visible=ns>6;l.snow.geometry.setDrawRange(0,ns);l.snowU.uMin.value=[2.4,2.6,3.2][L];tr+=l.rain.visible?nr:0;ts+=l.snow.visible?ns:0;if(l.rain.visible)coverage.rain=Math.max(coverage.rain,R);if(l.snow.visible)coverage.snow=Math.max(coverage.snow,R)});
    cnt.rain=tr;cnt.snow=ts;
-   // voile de pluie en espace écran : visible partout où la caméra regarde, quelle que soit la distance (indépendant de la qualité)
-   veil.visible=o.rain>.03;if(veil.visible){veilU.uS.value=Math.max(.8,renderer.domElement.height/1080);veilU.uSlant.value=.04+.16*Math.min(1,o.wind);veilU.uAmt.value=Math.min(1,o.rain/1.1);veilU.uA.value=.32+.3*Math.min(1,o.rain);
-    veilU.uPh.value.set((o.t*5.714)%1,(o.t*6.538)%1,(o.t*6.875)%1);veilU.uCol.value.copy(o.color).lerp(WHITE,.3)}
    // éclaboussures près du point regardé
    splash.visible=Q.splash>0&&o.rain>.12;if(splash.visible){const k=Math.min(8,o.rain*Q.splash*o.dt*1.6);for(let i=0;i<k;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*Math.min(radii[0],50),x=o.focus.x+Math.cos(a)*r,z=o.focus.z+Math.sin(a)*r;sp.set([x,H(x,z)+.08,z],si*3);age[si]=0;si=(si+1)%Q.splash}
     for(let i=0;i<NS;i++){age[i]+=o.dt;const v=Math.max(0,1-age[i]/.3)*.8;sc[i*3]=sc[i*3+1]=sc[i*3+2]=v;if(v===0)sp[i*3+1]=-9999}sg.attributes.position.needsUpdate=true;sg.attributes.color.needsUpdate=true;sg.setDrawRange(0,Q.splash)}
    if(o.bolt&&o.bolt!==lastBolt){makeBolt(o.bolt.x,o.bolt.z);lastBolt=o.bolt}if(!o.bolt)lastBolt=null;bolt.visible=o.flash>.06;bolt.material.opacity=Math.min(1,o.flash*1.4)},
-  stats(){return{rain:cnt.rain,snow:cnt.snow,rainRadius:coverage.rain,snowRadius:coverage.snow,veil:veil.visible}}}}
+  stats(){return{rain:cnt.rain,snow:cnt.snow,rainRadius:coverage.rain,snowRadius:coverage.snow}}}}
