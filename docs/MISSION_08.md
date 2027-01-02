@@ -42,7 +42,8 @@ Clavier : X foudre · Y mode · U vitesse · G météo · B infos. Adresse : `?w
 ## Limites connues
 Pas de pluie verglaçante dédiée (le mélange neige/pluie vient de la température pendant la transition) ; sons générés, à remplacer par des fichiers plus tard ; les cascades n'existent pas dans ce monde.
 
-## Correctif pluie (2 janv. 2027)
-- Retour terrain : la pluie n'était visible qu'autour de la rivière. Cause : les gouttes 3D ne couvraient qu'un disque de 160 m autour du point regardé, avec seulement 1200 gouttes au plus en qualité « low » (le jeu bascule seul en « low » sur téléphone sous 28 images/s).
-- Ajout d'un voile de pluie en espace écran (trois couches de traînées, plein écran) : visible partout où la caméra regarde, quelle que soit la distance, et indépendant de la qualité. Son intensité suit la pluie (bruine faible, pluie torrentielle dense).
-- Couche 3D lointaine : rayon minimal porté de 160 à 300 m.
+## Correctif pluie 3D (2 janv. 2027)
+- Retour terrain : la pluie n'était visible qu'autour de la rivière. Causes : les gouttes 3D ne couvraient qu'un disque de 160 m autour du point regardé, avec au plus 1200 gouttes en qualité « low » (le jeu bascule seul en « low » sous 28 images/s sur téléphone) ; les trois couches partageaient en outre le même centre.
+- Vraie pluie 3D sur toute la zone : rayons fixes 70 / 210 / 430 m, centres propres à chaque couche, ancrés sur la caméra et décalés vers l'avant (de l'avant-plan jusqu'à plus de 600 m), colonnes qui suivent le relief (de -12 m à 270 m) et qui montent jusqu'à la caméra quand elle est haute.
+- Nombre de gouttes : pluie 7000 / 12000 / 20000 (low / medium / high), neige 3000 / 5000 / 8000. Aucun voile écran : toutes les gouttes sont dans le monde.
+- Test t19 : sol visible couvert par la pluie à 93 % au pire en vue de jeu (92 % en vue « carte » très haute), au moins 250 gouttes dans le champ de la caméra en pluie forte, qualité basse.
