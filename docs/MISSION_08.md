@@ -41,3 +41,8 @@ Clavier : X foudre · Y mode · U vitesse · G météo · B infos. Adresse : `?w
 
 ## Limites connues
 Pas de pluie verglaçante dédiée (le mélange neige/pluie vient de la température pendant la transition) ; sons générés, à remplacer par des fichiers plus tard ; les cascades n'existent pas dans ce monde.
+
+## Correctif pluie (2 janv. 2027)
+- Retour terrain : la pluie n'était visible qu'autour de la rivière. Cause : les gouttes 3D ne couvraient qu'un disque de 160 m autour du point regardé, avec seulement 1200 gouttes au plus en qualité « low » (le jeu bascule seul en « low » sur téléphone sous 28 images/s).
+- Ajout d'un voile de pluie en espace écran (trois couches de traînées, plein écran) : visible partout où la caméra regarde, quelle que soit la distance, et indépendant de la qualité. Son intensité suit la pluie (bruine faible, pluie torrentielle dense).
+- Couche 3D lointaine : rayon minimal porté de 160 à 300 m.
